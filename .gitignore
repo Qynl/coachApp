@@ -1,0 +1,11 @@
+# Runtime data (sessions, frames, settings, local database)
+data/
+*.pyc
+__pycache__/
+.DS_Store
+.venv/
+venv/
+node_modules/
+
+# Local screenshots and test captures
+artifacts/

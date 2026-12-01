@@ -1,0 +1,108 @@
+/* ============================================================================
+   Frame Advantage — design tokens
+   A tactical HUD: near-black glass, hairline borders, one loud accent.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #06070b;
+  --bg-2: #080a10;
+  --panel: rgba(16, 19, 27, 0.72);
+  --panel-solid: #0f121a;
+  --panel-hi: #141826;
+  --panel-inset: rgba(255, 255, 255, 0.022);
+  --line: rgba(255, 255, 255, 0.075);
+  --line-2: rgba(255, 255, 255, 0.13);
+  --line-3: rgba(255, 255, 255, 0.2);
+
+  /* Ink */
+  --text: #eef1f8;
+  --text-2: #a6aec2;
+  --text-3: #6d768c;
+  --text-4: #4e5668;
+
+  /* Accent (swapped per game) */
+  --accent: #ff3d63;
+  --accent-rgb: 255, 61, 99;
+  --accent-2: #ff8a3d;
+  --accent-2-rgb: 255, 138, 61;
+  --accent-ink: #1a0409;
+
+  /* Status */
+  --good: #3ee5a4;
+  --good-rgb: 62, 229, 164;
+  --warn: #ffc24d;
+  --warn-rgb: 255, 194, 77;
+  --bad: #ff5f70;
+  --bad-rgb: 255, 95, 112;
+
+  /* Geometry */
+  --r-xs: 7px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --rail: 78px;
+  --topbar: 66px;
+
+  /* Type */
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 120ms;
+  --base: 200ms;
+
+  /* Effects */
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 24px -18px rgba(0, 0, 0, 0.9);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.045) inset, 0 26px 60px -30px rgba(0, 0, 0, 0.95);
+  --glow: 0 0 0 1px rgba(var(--accent-rgb), 0.22), 0 18px 50px -22px rgba(var(--accent-rgb), 0.5);
+  --focus: 0 0 0 2px rgba(var(--accent-rgb), 0.75);
+
+  /* Density (toggled) */
+  --gap: 18px;
+  --pad: 18px;
+  --fs: 14px;
+}
+
+[data-game="minecraft"] {
+  --accent: #35e08c;
+  --accent-rgb: 53, 224, 140;
+  --accent-2: #5ad1ff;
+  --accent-2-rgb: 90, 209, 255;
+  --accent-ink: #03130c;
+}
+
+[data-density="compact"] {
+  --gap: 12px;
+  --pad: 14px;
+  --fs: 13.5px;
+}
+
+[data-motion="off"] *,
+[data-motion="off"] *::before,
+[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fast: 1ms;
+    --base: 1ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
