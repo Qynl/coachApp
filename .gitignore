@@ -1,5 +1,6 @@
 # Runtime data (sessions, frames, settings, local database)
-data/
+# Anchored to the repo root so web/js/data/ (source modules) is not ignored.
+/data/
 *.pyc
 __pycache__/
 .DS_Store
