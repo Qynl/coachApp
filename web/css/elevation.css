@@ -1,0 +1,479 @@
+/* ============================================================================
+   Frame Advantage — elevation pass
+   Loaded last, on top of polish. Pushes the tactical HUD from "clean dark"
+   to "extremely cool premium": a living aurora ambient, layered glass depth,
+   gradient display type, glow on interactive surfaces and springy motion.
+   Same language, sharpened craft — nothing here changes layout, only feel.
+   ========================================================================== */
+
+:root {
+  --elev-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --elev-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --elev-glow: 0 0 0 1px rgba(var(--accent-rgb), 0.18),
+    0 22px 60px -28px rgba(var(--accent-rgb), 0.7);
+  --elev-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset,
+    0 1px 0 rgba(0, 0, 0, 0.4) inset, 0 34px 80px -46px rgba(0, 0, 0, 1);
+}
+
+/* --------------------------------------------------------------------------
+   1. Living ambient — drifting aurora blobs + grain + scanline vignette
+   -------------------------------------------------------------------------- */
+body::before {
+  background:
+    radial-gradient(900px 620px at 12% -14%, rgba(var(--accent-rgb), 0.3), transparent 60%),
+    radial-gradient(760px 540px at 104% -2%, rgba(96, 124, 255, 0.2), transparent 60%),
+    radial-gradient(820px 600px at 48% 120%, rgba(var(--accent-2-rgb), 0.16), transparent 62%),
+    linear-gradient(180deg, #0a0c12 0%, #07080d 55%, #05060a 100%);
+  animation: elev-aurora 46s ease-in-out infinite alternate;
+}
+
+@keyframes elev-aurora {
+  0% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1.04) rotate(0.4deg);
+  }
+  50% {
+    transform: translate3d(1.2%, 1.4%, 0) scale(1.09) rotate(-0.3deg);
+  }
+  100% {
+    transform: translate3d(-0.6%, 0.6%, 0) scale(1.06) rotate(0.2deg);
+  }
+}
+
+/* Floating glow orbs that drift independently — pure ambiance, no layout cost. */
+body::after {
+  opacity: 0.6;
+  background:
+    radial-gradient(circle at 18% 28%, rgba(var(--accent-rgb), 0.16), transparent 42%),
+    radial-gradient(circle at 88% 22%, rgba(96, 124, 255, 0.12), transparent 40%),
+    radial-gradient(circle at 70% 86%, rgba(var(--accent-2-rgb), 0.12), transparent 42%),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 46px 46px, 46px 46px;
+  animation: elev-drift 24s ease-in-out infinite alternate;
+  mask-image: radial-gradient(140% 120% at 50% 0%, rgba(0, 0, 0, 0.92), transparent 80%);
+  -webkit-mask-image: radial-gradient(140% 120% at 50% 0%, rgba(0, 0, 0, 0.92), transparent 80%);
+}
+
+@keyframes elev-drift {
+  from {
+    transform: translate3d(-1.4%, -0.8%, 0);
+  }
+  to {
+    transform: translate3d(1.6%, 1.2%, 0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Shell — rail & topbar get a premium glass + glow edge
+   -------------------------------------------------------------------------- */
+.rail {
+  background: linear-gradient(180deg, rgba(13, 16, 24, 0.9), rgba(7, 9, 14, 0.96));
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04),
+    -24px 0 60px -30px rgba(var(--accent-rgb), 0.4);
+}
+
+.rail-brand {
+  box-shadow:
+    0 16px 38px -16px rgba(var(--accent-rgb), 0.95),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -10px 22px -12px rgba(0, 0, 0, 0.55);
+}
+
+.nav-btn {
+  transition: color var(--fast) var(--elev-ease), background var(--fast) var(--elev-ease),
+    transform var(--fast) var(--elev-snap), box-shadow var(--fast) var(--elev-ease);
+}
+.nav-btn:hover {
+  transform: translateX(2px);
+}
+.nav-btn.is-active {
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 26px -16px rgba(var(--accent-rgb), 0.9);
+}
+.nav-btn.is-active::before {
+  box-shadow: 0 0 16px rgba(var(--accent-rgb), 1);
+}
+
+.topbar {
+  background: linear-gradient(180deg, rgba(10, 13, 20, 0.92), rgba(9, 11, 17, 0.6));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 28px 50px -40px rgba(0, 0, 0, 1);
+}
+
+.crumb-title {
+  background: linear-gradient(180deg, #fff, #c7cdd9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   3. Cards — layered glass depth + hover glow
+   -------------------------------------------------------------------------- */
+.card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.014) 30%, rgba(255, 255, 255, 0.004)),
+    linear-gradient(180deg, rgba(var(--accent-rgb), 0.04), transparent 40%),
+    rgba(12, 15, 23, 0.74);
+  box-shadow: var(--elev-shadow);
+  transition: border-color 220ms var(--elev-ease), box-shadow 220ms var(--elev-ease),
+    transform 220ms var(--elev-ease);
+}
+.card.is-interactive {
+  cursor: pointer;
+}
+.card.is-interactive:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent-rgb), 0.28);
+  box-shadow: var(--elev-shadow), 0 0 50px -28px rgba(var(--accent-rgb), 0.85);
+}
+.card.accent {
+  border-color: rgba(var(--accent-rgb), 0.32);
+  background:
+    radial-gradient(120% 130% at 0% 0%, rgba(var(--accent-rgb), 0.2), transparent 56%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 40%),
+    rgba(12, 15, 23, 0.78);
+  box-shadow: var(--elev-shadow), 0 0 50px -32px rgba(var(--accent-rgb), 0.55);
+}
+
+/* --------------------------------------------------------------------------
+   4. Buttons — shimmer + glow
+   -------------------------------------------------------------------------- */
+.btn {
+  transition: background var(--fast) var(--elev-ease), border-color var(--fast) var(--elev-ease),
+    transform var(--fast) var(--elev-snap), box-shadow var(--fast) var(--elev-ease),
+    filter var(--fast) var(--elev-ease);
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(0) scale(0.99);
+}
+.btn.primary {
+  box-shadow:
+    0 14px 32px -14px rgba(var(--accent-rgb), 1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+.btn.primary:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    0 18px 40px -12px rgba(var(--accent-rgb), 1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 40px -12px rgba(var(--accent-rgb), 0.9);
+}
+.btn.quiet:hover,
+.btn.ghost:hover {
+  background: rgba(var(--accent-rgb), 0.06);
+  color: var(--text);
+}
+.btn-icon.is-on {
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.3),
+    0 0 22px -10px rgba(var(--accent-rgb), 0.8);
+}
+
+/* --------------------------------------------------------------------------
+   5. Display type — gradient hero titles, tighter tracking
+   -------------------------------------------------------------------------- */
+.view-title {
+  background: linear-gradient(180deg, #ffffff, #9aa3b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 40px rgba(var(--accent-rgb), 0.12);
+}
+.view-title .mark {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 26px -12px rgba(var(--accent-rgb), 0.8);
+}
+
+.hero-title {
+  background: linear-gradient(120deg, #fff 0%, var(--accent) 55%, var(--accent-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 30px rgba(var(--accent-rgb), 0.28));
+}
+.hero-title em {
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.deck-hero {
+  box-shadow: var(--elev-shadow), 0 0 70px -40px rgba(var(--accent-rgb), 0.6);
+}
+.deck-hero::after {
+  opacity: 0.5;
+}
+
+/* --------------------------------------------------------------------------
+   6. Stats & bento tiles — accent tint + glow on hover
+   -------------------------------------------------------------------------- */
+.stat {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01) 55%),
+    linear-gradient(180deg, rgba(var(--accent-rgb), 0.06), transparent 50%),
+    rgba(11, 14, 21, 0.66);
+  transition: border-color 200ms var(--elev-ease), transform 200ms var(--elev-ease),
+    box-shadow 200ms var(--elev-ease);
+}
+.stat:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent-rgb), 0.3);
+  box-shadow: 0 0 40px -24px rgba(var(--accent-rgb), 0.8);
+}
+.stat-value {
+  background: linear-gradient(180deg, #fff, #b9c1d1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.quick-tile {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 55%),
+    rgba(255, 255, 255, 0.018);
+  transition: border-color 200ms var(--elev-ease), transform 200ms var(--elev-snap),
+    box-shadow 200ms var(--elev-ease), background 200ms var(--elev-ease);
+}
+.quick-tile:hover {
+  transform: translateY(-3px);
+  border-color: rgba(var(--accent-rgb), 0.45);
+  box-shadow: 0 24px 48px -28px rgba(var(--accent-rgb), 0.9);
+  background:
+    linear-gradient(180deg, rgba(var(--accent-rgb), 0.12), transparent 55%),
+    rgba(255, 255, 255, 0.02);
+}
+.quick-tile .qt-icon {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 8px 20px -10px rgba(var(--accent-rgb), 0.8);
+}
+
+/* --------------------------------------------------------------------------
+   7. Rings & progress — glow + gradient
+   -------------------------------------------------------------------------- */
+.ring {
+  box-shadow: 0 0 36px -10px rgba(var(--accent-rgb), 0.85),
+    inset 0 0 0 1px rgba(var(--accent-rgb), 0.15);
+}
+.ring::before {
+  box-shadow: inset 0 0 0 1px var(--line), 0 0 20px -8px rgba(var(--accent-rgb), 0.4);
+}
+.dim-fill {
+  box-shadow: 0 0 14px -2px rgba(var(--accent-rgb), 0.7);
+}
+.progress-bar {
+  box-shadow: 0 0 16px -2px rgba(var(--accent-rgb), 0.8);
+}
+
+/* --------------------------------------------------------------------------
+   8. Inputs, chips, tags — refined focus glow
+   -------------------------------------------------------------------------- */
+.input:focus,
+.textarea:focus,
+.select:focus {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16),
+    0 0 30px -16px rgba(var(--accent-rgb), 0.8);
+}
+.chip:hover {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  box-shadow: 0 8px 20px -12px rgba(var(--accent-rgb), 0.7);
+}
+.chip.is-on {
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.4),
+    0 8px 22px -12px rgba(var(--accent-rgb), 0.8);
+}
+.tag.accent {
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   9. Switch & segmented — glow on active
+   -------------------------------------------------------------------------- */
+.switch input:checked + .switch-track {
+  box-shadow: 0 0 22px -6px rgba(var(--accent-rgb), 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.seg button.is-on {
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.3),
+    0 6px 16px -10px rgba(var(--accent-rgb), 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   10. Messages (coach) — richer bubbles + glow
+   -------------------------------------------------------------------------- */
+.msg-body {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)),
+    rgba(10, 13, 20, 0.6);
+  transition: border-color 180ms var(--elev-ease), box-shadow 180ms var(--elev-ease);
+}
+.msg--assistant:hover .msg-body {
+  border-color: rgba(var(--accent-rgb), 0.22);
+}
+.msg--user .msg-body {
+  background:
+    linear-gradient(180deg, rgba(var(--accent-rgb), 0.18), rgba(var(--accent-rgb), 0.08)),
+    rgba(var(--accent-rgb), 0.06);
+  box-shadow: 0 10px 30px -18px rgba(var(--accent-rgb), 0.7);
+}
+.msg-avatar {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.msg--assistant .msg-avatar {
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.3),
+    0 0 18px -6px rgba(var(--accent-rgb), 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   11. Composer — glow on focus
+   -------------------------------------------------------------------------- */
+.composer-box:focus-within {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14),
+    0 0 30px -18px rgba(var(--accent-rgb), 0.9);
+}
+
+/* --------------------------------------------------------------------------
+   12. Modal & palette — stronger glass + glow
+   -------------------------------------------------------------------------- */
+.modal {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 1px 0 rgba(0, 0, 0, 0.4) inset,
+    0 60px 130px -40px rgba(0, 0, 0, 1),
+    0 0 60px -40px rgba(var(--accent-rgb), 0.5);
+}
+.modal-backdrop {
+  background: rgba(3, 4, 9, 0.78);
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+}
+
+/* --------------------------------------------------------------------------
+   13. Report hero, frame cards, drill cards — accent polish
+   -------------------------------------------------------------------------- */
+.report-hero {
+  box-shadow: var(--elev-shadow), 0 0 60px -38px rgba(var(--accent-rgb), 0.55);
+}
+.report-score .big {
+  background: linear-gradient(180deg, #fff, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.frame-card {
+  transition: border-color 180ms var(--elev-ease), transform 180ms var(--elev-snap),
+    box-shadow 180ms var(--elev-ease);
+}
+.frame-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -24px rgba(var(--accent-rgb), 0.8);
+}
+.frame-card.is-selected {
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.4),
+    0 0 36px -16px rgba(var(--accent-rgb), 0.9);
+}
+
+.drill-card {
+  transition: border-color 180ms var(--elev-ease), transform 180ms var(--elev-snap),
+    box-shadow 180ms var(--elev-ease), background 180ms var(--elev-ease);
+}
+.drill-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--accent-rgb), 0.3);
+  box-shadow: 0 22px 46px -28px rgba(var(--accent-rgb), 0.8);
+}
+
+/* --------------------------------------------------------------------------
+   14. Studio canvas & player — premium frame glow
+   -------------------------------------------------------------------------- */
+.studio-canvas {
+  border-radius: var(--r-md);
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.2),
+    0 30px 70px -34px rgba(0, 0, 0, 1),
+    0 0 60px -30px rgba(var(--accent-rgb), 0.5);
+}
+.player-shell {
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.15),
+    0 30px 70px -34px rgba(0, 0, 0, 1),
+    0 0 50px -30px rgba(var(--accent-rgb), 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   15. Timer — premium ring glow
+   -------------------------------------------------------------------------- */
+.timer-ring {
+  box-shadow: 0 0 40px -12px rgba(var(--accent-rgb), 0.9);
+}
+.timer-card {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 50px 110px -30px rgba(0, 0, 0, 1),
+    0 0 60px -34px rgba(var(--accent-rgb), 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   16. Boot splash — richer pulse
+   -------------------------------------------------------------------------- */
+.boot-mark {
+  box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.45),
+    0 18px 40px -16px rgba(var(--accent-rgb), 0.9);
+}
+@keyframes boot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.4),
+      0 18px 40px -16px rgba(var(--accent-rgb), 0.9);
+  }
+  50% {
+    transform: scale(1.07);
+    box-shadow: 0 0 0 18px rgba(var(--accent-rgb), 0),
+      0 24px 50px -16px rgba(var(--accent-rgb), 1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   17. Empty states — glow art
+   -------------------------------------------------------------------------- */
+.empty-art {
+  box-shadow: 0 0 30px -10px rgba(var(--accent-rgb), 0.7);
+}
+
+/* --------------------------------------------------------------------------
+   18. View entrance — springy
+   -------------------------------------------------------------------------- */
+.view {
+  animation: elev-view-in 420ms var(--elev-ease) both;
+}
+@keyframes elev-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   19. Reduced motion — keep the ambient static, kill drift
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

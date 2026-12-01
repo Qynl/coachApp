@@ -412,9 +412,9 @@ export function renderStudio(analysis, { source = null, onBack } = {}) {
     const hint =
       voiceInfo.hint ||
       (voiceInfo.mode === "system"
-        ? "Rendered with the voice installed on this machine. Music, game audio and captions are mixed underneath."
+        ? "The coach speaks using the voice already on this computer — no install needed. Music, game audio and captions are mixed underneath for the render."
         : voiceInfo.mode === "browser"
-          ? "Live previews speak with the browser. Browsers cannot record that voice, so exports use music, game audio and captions."
+          ? "Previews speak through your browser right now. To get that voice inside the exported video, install a free local voice once: eSpeak NG on Linux, or use the built-in voice on macOS/Windows. No account, no cloud."
           : "");
     voiceHint.textContent = hint;
     voiceHint.classList.toggle("hidden", !hint);
