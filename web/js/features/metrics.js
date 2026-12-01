@@ -84,7 +84,7 @@ function dayKey(date) {
   ).padStart(2, "0")}`;
 }
 
-export function activityByDay(drills = [], analyses = []) {
+export function activityByDay(drills = [], analyses = [], aimRuns = []) {
   const map = new Map();
   const bump = (iso, weight = 1) => {
     if (!iso) return;
@@ -95,11 +95,12 @@ export function activityByDay(drills = [], analyses = []) {
   };
   for (const entry of drills || []) bump(entry.createdAt, 1);
   for (const analysis of analyses || []) bump(analysis.createdAt, 2);
+  for (const run of aimRuns || []) bump(run.createdAt, 1);
   return map;
 }
 
-export function computeStreak(drills = [], analyses = []) {
-  const active = activityByDay(drills, analyses);
+export function computeStreak(drills = [], analyses = [], aimRuns = []) {
+  const active = activityByDay(drills, analyses, aimRuns);
   if (!active.size) return 0;
   const cursor = new Date();
   cursor.setHours(12, 0, 0, 0);
@@ -115,8 +116,8 @@ export function computeStreak(drills = [], analyses = []) {
   return streak;
 }
 
-export function heatmapCells(drills = [], analyses = [], days = 98) {
-  const active = activityByDay(drills, analyses);
+export function heatmapCells(drills = [], analyses = [], days = 98, aimRuns = []) {
+  const active = activityByDay(drills, analyses, aimRuns);
   const cells = [];
   const today = new Date();
   today.setHours(12, 0, 0, 0);

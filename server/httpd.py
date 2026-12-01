@@ -15,7 +15,9 @@ from http.server import BaseHTTPRequestHandler
 
 from . import __version__
 from . import assets as asset_store
+from .db import AIM_DIFFICULTIES, AIM_MODES
 from .ollama import OllamaError, parse_model_reference
+from .tts import TTSError
 from .util import human_bytes, utc_now
 
 MAX_BODY_BYTES = 32 * 1024 * 1024
@@ -63,9 +65,15 @@ API_ROUTES = [
     ("GET", r"^/api/drills/log$", "api_drill_log"),
     ("POST", r"^/api/drills/log$", "api_drill_create"),
     ("DELETE", r"^/api/drills/log/(?P<did>\d{1,12})$", "api_drill_delete"),
+    ("GET", r"^/api/aim/runs$", "api_aim_runs"),
+    ("POST", r"^/api/aim/runs$", "api_aim_create"),
+    ("DELETE", r"^/api/aim/runs/(?P<rid>\d{1,12})$", "api_aim_delete"),
     ("GET", r"^/api/progress$", "api_progress"),
     ("GET", r"^/api/knowledge$", "api_knowledge_get"),
     ("PUT", r"^/api/knowledge$", "api_knowledge_put"),
+    ("GET", r"^/api/tts/status$", "api_tts_status"),
+    ("POST", r"^/api/tts$", "api_tts_create"),
+    ("GET", r"^/api/tts/(?P<name>[a-f0-9]{16,64})\.wav$", "api_tts_audio"),
     ("GET", r"^/api/diagnostics$", "api_diagnostics"),
     ("GET", r"^/api/data/export$", "api_export"),
     ("POST", r"^/api/data/reset$", "api_reset"),
@@ -585,6 +593,43 @@ def make_handler(ctx):
             self.json({"ok": True})
 
         # ===============================================================
+        # API: local narration (TTS)
+        # ===============================================================
+        def api_tts_status(self):
+            self.json(ctx.tts.status())
+
+        def api_tts_create(self):
+            text = self.body.get("text") if isinstance(self.body, dict) else ""
+            try:
+                result = ctx.tts.synthesize(text)
+            except TTSError as error:
+                raise ApiError(error.status, str(error), "tts_unavailable")
+            self.json(
+                {
+                    "url": "/api/tts/%s.wav" % result["name"],
+                    "name": result["name"],
+                    "engine": result["engine"],
+                    "cached": result["cached"],
+                }
+            )
+
+        def api_tts_audio(self, name):
+            path = os.path.join(ctx.tts.cache_dir, name + ".wav")
+            if not os.path.isfile(path):
+                raise ApiError(404, "That narration clip is no longer cached.")
+            try:
+                with open(path, "rb") as handle:
+                    body = handle.read()
+            except OSError as error:
+                raise ApiError(500, "Could not read the narration clip: %s" % error)
+            self._send(
+                200,
+                body,
+                "audio/wav",
+                {"Cache-Control": "public, max-age=31536000, immutable"},
+            )
+
+        # ===============================================================
         # API: assets, drills, progress, knowledge
         # ===============================================================
         def api_asset_create(self):
@@ -628,6 +673,74 @@ def make_handler(ctx):
         def api_drill_delete(self, did):
             if not ctx.store.delete_drill(int(did)):
                 raise ApiError(404, "Drill log entry not found")
+            self.json({"ok": True})
+
+        def api_aim_runs(self):
+            game = str(self.q("game", "") or "")
+            if game not in ("rivals", "minecraft"):
+                game = ""
+            mode = str(self.q("mode", "") or "")
+            if mode not in AIM_MODES:
+                mode = ""
+            self.json(
+                {
+                    "runs": ctx.store.list_aim_runs(
+                        game=game, mode=mode, limit=self.qint("limit", 80, 1, 500)
+                    ),
+                    "summary": ctx.store.aim_summary(game),
+                }
+            )
+
+        def api_aim_create(self):
+            game = str(self.body.get("game") or "rivals")
+            if game not in ("rivals", "minecraft"):
+                raise ApiError(400, "Unknown game")
+            mode = str(self.body.get("mode") or "")
+            if mode not in AIM_MODES:
+                raise ApiError(400, "Unknown aim mode")
+            difficulty = str(self.body.get("difficulty") or "normal")
+            if difficulty not in AIM_DIFFICULTIES:
+                difficulty = "normal"
+
+            def number(key, low, high, default=0.0):
+                try:
+                    value = float(self.body.get(key))
+                except (TypeError, ValueError):
+                    value = float(default)
+                if value != value:  # NaN guard
+                    value = float(default)
+                return max(low, min(high, value))
+
+            detail = self.body.get("detail")
+            if not isinstance(detail, dict):
+                detail = {}
+            try:
+                if len(json.dumps(detail)) > 4000:
+                    detail = {}
+            except (TypeError, ValueError):
+                detail = {}
+
+            run = ctx.store.log_aim_run(
+                {
+                    "game": game,
+                    "mode": mode,
+                    "score": int(number("score", 0, 1_000_000)),
+                    "accuracy": number("accuracy", 0, 1),
+                    "hits": int(number("hits", 0, 100_000)),
+                    "misses": int(number("misses", 0, 100_000)),
+                    "bestStreak": int(number("bestStreak", 0, 100_000)),
+                    "avgTime": number("avgTime", 0, 600_000),
+                    "avgReaction": number("avgReaction", 0, 600_000),
+                    "duration": number("duration", 1, 900),
+                    "difficulty": difficulty,
+                    "detail": detail,
+                }
+            )
+            self.json({"run": run, "summary": ctx.store.aim_summary(game)}, 201)
+
+        def api_aim_delete(self, rid):
+            if not ctx.store.delete_aim_run(int(rid)):
+                raise ApiError(404, "Aim run not found")
             self.json({"ok": True})
 
         def api_progress(self):
@@ -709,13 +822,15 @@ def make_handler(ctx):
 
         def api_reset(self):
             scope = str(self.body.get("scope") or "all")
-            if scope not in ("all", "sessions", "analyses", "drills"):
+            if scope not in ("all", "sessions", "analyses", "drills", "aim"):
                 raise ApiError(400, "Unknown reset scope")
             if self.body.get("confirm") is not True:
                 raise ApiError(400, "Reset requires {confirm: true}")
             ctx.store.reset(scope)
             if scope in ("all", "analyses"):
                 asset_store.delete_folder(ctx.upload_dir, "frames")
+            if scope == "all":
+                ctx.tts.clear()
             ctx.log.add("warn", "User reset data (scope=%s)" % scope)
             self.json({"ok": True, "scope": scope, "stats": ctx.store.stats()})
 

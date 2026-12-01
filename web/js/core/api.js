@@ -154,6 +154,9 @@ export const api = {
 
   chat: (payload, handlers) => stream("/api/chat", payload, handlers),
 
+  ttsStatus: () => request("/api/tts/status"),
+  speak: (text) => request("/api/tts", { method: "POST", body: { text } }),
+
   sessions: (params = {}) => {
     const query = new URLSearchParams();
     if (params.game) query.set("game", params.game);
@@ -188,6 +191,17 @@ export const api = {
   deleteAnalysis: (id) => request(`/api/analyses/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
   saveAsset: (dataUrl) => request("/api/assets", { method: "POST", body: { dataUrl } }),
+
+  aimRuns: (params = {}) => {
+    const query = new URLSearchParams();
+    if (params.game) query.set("game", params.game);
+    if (params.mode) query.set("mode", params.mode);
+    if (params.limit) query.set("limit", String(params.limit));
+    const suffix = query.toString();
+    return request(`/api/aim/runs${suffix ? `?${suffix}` : ""}`);
+  },
+  logAimRun: (body) => request("/api/aim/runs", { method: "POST", body }),
+  deleteAimRun: (id) => request(`/api/aim/runs/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
   drillLog: () => request("/api/drills/log"),
   logDrill: (body) => request("/api/drills/log", { method: "POST", body }),

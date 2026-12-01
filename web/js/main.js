@@ -24,6 +24,7 @@ import {
 import { openShortcutsModal } from "./ui/shortcutList.js";
 
 import * as deck from "./views/deck.js";
+import * as aim from "./views/aim.js";
 import * as coach from "./views/coach.js";
 import * as film from "./views/film.js";
 import * as lab from "./views/lab.js";
@@ -32,7 +33,7 @@ import * as progress from "./views/progress.js";
 import * as library from "./views/library.js";
 import * as settings from "./views/settings.js";
 
-const REGISTRY = { deck, coach, film, lab, drills, progress, library, settings };
+const REGISTRY = { deck, aim, coach, film, lab, drills, progress, library, settings };
 const NAV = VIEW_ORDER.map((id) => REGISTRY[id].meta);
 
 const stage = document.getElementById("stage");
@@ -359,6 +360,15 @@ function buildCommands() {
       run: () => navigate("drills"),
     },
     {
+      id: "aim:lab",
+      label: "Open the Aim Lab",
+      group: "Train",
+      icon: "target",
+      hint: "Alt 2",
+      keywords: ["aim", "flick", "tracking", "reaction", "targets"],
+      run: () => navigate("aim"),
+    },
+    {
       id: "coach:film",
       label: "Break down a clip",
       group: "Film Room",
@@ -460,7 +470,7 @@ function initShortcuts() {
     );
     if (modalOpen) return;
     if (typing) return;
-    if (event.altKey && /^[1-8]$/.test(event.key)) {
+    if (event.altKey && /^[1-9]$/.test(event.key)) {
       event.preventDefault();
       navigate(VIEW_ORDER[Number(event.key) - 1]);
       return;
@@ -667,12 +677,13 @@ function showWelcome() {
       h(
         "p",
         { class: "hint" },
-        "Three ways in: ask the coach a question, break down a gameplay clip in the Film Room, or run a timed drill. Everything is stored on this machine.",
+        "Four ways in: tune your aim in the Aim Lab, ask the coach a question, break down a gameplay clip in the Film Room, or run a timed drill. Everything is stored on this machine.",
       ),
       h(
         "div",
         { class: "chips" },
-        h("span", { class: "tag accent" }, "Text coaching"),
+        h("span", { class: "tag accent" }, "Aim Lab"),
+        h("span", { class: "tag" }, "Text coaching"),
         h("span", { class: "tag vision" }, "Vision breakdowns"),
         h("span", { class: "tag" }, "Drills"),
         h("span", { class: "tag" }, "Progress"),

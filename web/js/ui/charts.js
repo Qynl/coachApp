@@ -139,7 +139,7 @@ export function radarChart(canvas, items, options = {}) {
 }
 
 export function lineChart(canvas, points, options = {}) {
-  const { height = 170, max = 10 } = options;
+  const { height = 170, max = 10, emptyText = "Run a breakdown to start the trend" } = options;
   const { ctx, width } = setup(canvas, height);
   const palette = colors();
   const padding = { left: 26, right: 12, top: 12, bottom: 22 };
@@ -167,7 +167,7 @@ export function lineChart(canvas, points, options = {}) {
     ctx.font = "11px ui-sans-serif, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("Run a breakdown to start the trend", width / 2, height / 2);
+    ctx.fillText(emptyText, width / 2, height / 2);
     return;
   }
 

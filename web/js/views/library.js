@@ -14,7 +14,7 @@ export const meta = {
   title: "Library",
   sub: "Every session and breakdown, saved locally",
   icon: "library",
-  key: "7",
+  key: "8",
 };
 
 export async function mount(root) {

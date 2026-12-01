@@ -123,6 +123,44 @@ REPORT_RESULT = {
     "drill": "15 minutes of corner-slice reps with a forced angle change, then two VOD rounds with utility rules.",
 }
 
+CUT_RESULT = {
+    "title": "Win the fight before it starts",
+    "subtitle": "Roblox Rivals · one clip, one habit",
+    "hook": "Your aim is already good enough. These fights are being decided a second before the first shot.",
+    "segments": [
+        {
+            "start": 0.8,
+            "end": 4.2,
+            "title": "The free pre-aim",
+            "callout": "Move one body width",
+            "narration": "You re-open the same doorway, so the enemy already has your head. Change the angle before you take the second peek.",
+        },
+        {
+            "start": 5.2,
+            "end": 8.8,
+            "title": "Chest height",
+            "callout": "Neck height on every corner",
+            "narration": "Your crosshair sits at chest height while you clear. Put it at neck height on the corner edge and the first frame is yours.",
+        },
+        {
+            "start": 9.8,
+            "end": 13.2,
+            "title": "Utility in the pocket",
+            "callout": "Spend one charge on space",
+            "narration": "Two grenades stay banked for most of the round. Throw one within five seconds of taking a new angle and make the enemy move.",
+        },
+        {
+            "start": 14.2,
+            "end": 17.6,
+            "title": "The next queue",
+            "callout": "One rule, three fights",
+            "narration": "Take one rule into the next match: shift, pre-aim at neck height, then re-peek. Review the first three fights before changing anything else.",
+        },
+    ],
+    "takeaway": "Win the information fight first; the aim duel is the easy part.",
+    "cta": "Run ten minutes of corner-slice reps with a forced angle change, then queue one match with the rule.",
+}
+
 COACH_ANSWER = """**Diagnosis:** you are losing the *pre-fight*, not the aim duel.
 
 Your crosshair drifts to chest height while you clear, so the enemy gets the first frame of the fight. Watch the pattern: you clear, you miss the first burst, then you recover with raw tracking. That works until someone holds a tighter angle than you.
@@ -236,7 +274,9 @@ class Handler(BaseHTTPRequestHandler):
             content = last.get("content", "")
             images = last.get("images") or []
             wants_json = body.get("format") == "json"
-            if wants_json and "SESSION SYNTHESIS" in content:
+            if wants_json and "Write the cut." in content:
+                text = json.dumps(CUT_RESULT)
+            elif wants_json and "SESSION SYNTHESIS" in content:
                 text = json.dumps(REPORT_RESULT)
             elif wants_json and images:
                 text = json.dumps(FRAME_RESULT)

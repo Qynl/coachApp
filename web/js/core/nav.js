@@ -1,5 +1,6 @@
 export const VIEW_ORDER = [
   "deck",
+  "aim",
   "coach",
   "film",
   "lab",

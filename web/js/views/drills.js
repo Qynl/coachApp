@@ -16,7 +16,7 @@ export const meta = {
   title: "Drills",
   sub: "Short, measurable reps with a built-in timer",
   icon: "drills",
-  key: "5",
+  key: "6",
 };
 
 export async function mount(root) {

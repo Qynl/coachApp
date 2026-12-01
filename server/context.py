@@ -9,6 +9,7 @@ from .db import Store
 from .events import EventLog
 from .ollama import OllamaClient
 from .settings import Settings
+from .tts import TTSService
 
 
 class Context:
@@ -28,6 +29,7 @@ class Context:
         self.settings = Settings(os.path.join(self.data_dir, "settings.json"))
         self.store = Store(os.path.join(self.data_dir, "lab.db"))
         self.ollama = OllamaClient(self.settings.get, self.log)
+        self.tts = TTSService(os.path.join(self.data_dir, "tts"))
 
     def describe(self) -> dict:
         return {

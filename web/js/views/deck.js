@@ -4,6 +4,7 @@ import { navigate } from "../core/nav.js";
 import { on, set, state } from "../core/store.js";
 import { toast } from "../core/toast.js";
 import { gameOf, gameBrief } from "../features/knowledge.js";
+import { dailyCircuit, modeById } from "../data/aim.js";
 import { personaById } from "../data/personas.js";
 import { visionModels } from "../features/ollama.js";
 import {
@@ -138,9 +139,15 @@ export async function mount(root) {
     const sessions = (state.sessions || []).filter((session) => !session.game || session.game === state.game);
     const footage = analyses.reduce((sum, analysis) => sum + (Number(analysis.duration) || 0), 0);
     const overall = recentOverall(allAnalyses, state.game, 5);
-    const streak = computeStreak(allDrills, allAnalyses);
+    const aimRunHistory = state.progress?.aimRuns || [];
+    const streak = computeStreak(allDrills, allAnalyses, aimRunHistory);
     const persona = personaById(state.persona);
     const model = state.settings?.model || "";
+    const daily = dailyCircuit();
+    const aimRuns = (state.progress?.aimRuns || []).filter((run) => run.game === state.game);
+    const aimBest = aimRuns.reduce((top, run) => Math.max(top, Number(run.score) || 0), 0);
+    const aimMinutes = Math.round(state.progress?.aim?.minutes || 0);
+    const lastAim = aimRuns[0];
 
     view.append(
       pageHead({
@@ -397,6 +404,59 @@ export async function mount(root) {
           }),
     });
 
+    const aimCard = card({
+      title: "Aim Lab",
+      sub: `${aimRuns.length} run${aimRuns.length === 1 ? "" : "s"} · ${aimMinutes} min trained`,
+      iconName: "target",
+      actions: [
+        h(
+          "button",
+          { class: "btn sm ghost", type: "button", onclick: () => navigate("aim") },
+          "Open",
+          icon("arrowRight", 13),
+        ),
+      ],
+      body: h(
+        "div",
+        { class: "stack", style: "gap:10px" },
+        h(
+          "div",
+          { class: "aim-deck-score" },
+          h(
+            "div",
+            null,
+            h("div", { class: "aim-deck-label" }, "Personal best"),
+            h(
+              "div",
+              { class: "aim-deck-value" },
+              aimBest ? aimBest.toLocaleString("en-US") : "—",
+            ),
+          ),
+          h(
+            "div",
+            { class: "aim-deck-mini" },
+            lastAim ? `Last ${relTime(lastAim.createdAt)}` : "No runs yet",
+          ),
+        ),
+        h(
+          "div",
+          null,
+          h("div", { class: "label", style: "margin-bottom:6px" }, "Today's circuit"),
+          h(
+            "div",
+            { class: "aim-deck-steps" },
+            ...daily.steps.map((step) => h("span", { class: "tag" }, modeById(step.mode).name)),
+          ),
+        ),
+        h(
+          "button",
+          { class: "btn sm primary block", type: "button", onclick: () => navigate("aim", "daily") },
+          icon("play", 13),
+          "Start today's circuit",
+        ),
+      ),
+    });
+
     const modelCard = card({
       title: "Model bay",
       sub: "Auto-detected from Ollama",
@@ -500,7 +560,7 @@ export async function mount(root) {
         "div",
         { class: "split-main", style: "margin-top:var(--gap)" },
         h("div", { class: "stack" }, movesCard, recentCard),
-        h("div", { class: "stack" }, modelCard, trendsCard),
+        h("div", { class: "stack" }, aimCard, modelCard, trendsCard),
       ),
     );
 
@@ -516,6 +576,7 @@ export async function mount(root) {
           body: h(
             "div",
             { class: "quick-grid" },
+            quickTile("target", "Aim Lab", "Flick, track, react — measured", () => navigate("aim")),
             quickTile("coach", "Talk it through", "Loadouts, matchups and plans", () => openCoach()),
             quickTile("film", "Break down a clip", "Trim, extract frames, get a scorecard", () => navigate("film")),
             quickTile("timer", "Warm-up generator", "5–20 minute routines with a timer", () => navigate("drills")),

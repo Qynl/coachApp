@@ -58,12 +58,33 @@ CREATE TABLE IF NOT EXISTS drill_log (
   note TEXT,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS aim_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  game TEXT NOT NULL,
+  mode TEXT NOT NULL,
+  score INTEGER NOT NULL DEFAULT 0,
+  accuracy REAL NOT NULL DEFAULT 0,
+  hits INTEGER NOT NULL DEFAULT 0,
+  misses INTEGER NOT NULL DEFAULT 0,
+  best_streak INTEGER NOT NULL DEFAULT 0,
+  avg_time REAL NOT NULL DEFAULT 0,
+  avg_reaction REAL NOT NULL DEFAULT 0,
+  duration REAL NOT NULL DEFAULT 0,
+  difficulty TEXT NOT NULL DEFAULT 'normal',
+  detail TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_aim_mode ON aim_runs(mode, score);
+CREATE INDEX IF NOT EXISTS idx_aim_created ON aim_runs(created_at);
 CREATE TABLE IF NOT EXISTS kv (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
 """
+
+AIM_MODES = ("flick", "gridshot", "tracking", "precision", "reaction", "strafe")
+AIM_DIFFICULTIES = ("easy", "normal", "hard", "expert")
 
 
 class Store:
@@ -390,6 +411,111 @@ class Store:
             cursor = conn.execute("DELETE FROM drill_log WHERE id = ?", (int(entry_id),))
             return cursor.rowcount > 0
 
+    # -- aim trainer ---------------------------------------------------
+    def log_aim_run(self, data: dict) -> dict:
+        now = utc_now()
+        with self._lock, self._connect() as conn:
+            cursor = conn.execute(
+                "INSERT INTO aim_runs (game, mode, score, accuracy, hits, misses, best_streak,"
+                " avg_time, avg_reaction, duration, difficulty, detail, created_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    str(data.get("game") or "rivals"),
+                    str(data.get("mode") or "flick"),
+                    int(data.get("score") or 0),
+                    float(data.get("accuracy") or 0),
+                    int(data.get("hits") or 0),
+                    int(data.get("misses") or 0),
+                    int(data.get("bestStreak") or 0),
+                    float(data.get("avgTime") or 0),
+                    float(data.get("avgReaction") or 0),
+                    float(data.get("duration") or 0),
+                    str(data.get("difficulty") or "normal"),
+                    json.dumps(data.get("detail") if isinstance(data.get("detail"), dict) else {}),
+                    now,
+                ),
+            )
+            run_id = cursor.lastrowid
+            row = conn.execute("SELECT * FROM aim_runs WHERE id = ?", (run_id,)).fetchone()
+        return self._aim_row(row)
+
+    @staticmethod
+    def _aim_row(row) -> dict:
+        return {
+            "id": int(row["id"]),
+            "game": row["game"],
+            "mode": row["mode"],
+            "score": int(row["score"] or 0),
+            "accuracy": float(row["accuracy"] or 0),
+            "hits": int(row["hits"] or 0),
+            "misses": int(row["misses"] or 0),
+            "bestStreak": int(row["best_streak"] or 0),
+            "avgTime": float(row["avg_time"] or 0),
+            "avgReaction": float(row["avg_reaction"] or 0),
+            "duration": float(row["duration"] or 0),
+            "difficulty": row["difficulty"] or "normal",
+            "detail": safe_json_value(row["detail"], {}),
+            "createdAt": row["created_at"],
+        }
+
+    def list_aim_runs(self, game: str = "", mode: str = "", limit: int = 80) -> list:
+        sql = "SELECT * FROM aim_runs"
+        clauses = []
+        args = []
+        if game:
+            clauses.append("game = ?")
+            args.append(game)
+        if mode:
+            clauses.append("mode = ?")
+            args.append(mode)
+        if clauses:
+            sql += " WHERE " + " AND ".join(clauses)
+        sql += " ORDER BY created_at DESC, id DESC LIMIT ?"
+        args.append(max(1, min(500, int(limit))))
+        with self._lock, self._connect() as conn:
+            rows = conn.execute(sql, args).fetchall()
+        return [self._aim_row(row) for row in rows]
+
+    def delete_aim_run(self, run_id: int) -> bool:
+        with self._lock, self._connect() as conn:
+            cursor = conn.execute("DELETE FROM aim_runs WHERE id = ?", (int(run_id),))
+            return cursor.rowcount > 0
+
+    def aim_summary(self, game: str = "") -> dict:
+        sql = "SELECT * FROM aim_runs"
+        args = []
+        if game:
+            sql += " WHERE game = ?"
+            args.append(game)
+        sql += " ORDER BY created_at DESC, id DESC LIMIT 500"
+        with self._lock, self._connect() as conn:
+            rows = conn.execute(sql, args).fetchall()
+        runs = [self._aim_row(row) for row in rows]
+        bests = {}
+        for run in runs:
+            key = run["mode"]
+            current = bests.get(key)
+            if not current or run["score"] > current["score"]:
+                bests[key] = {
+                    "mode": key,
+                    "score": run["score"],
+                    "accuracy": run["accuracy"],
+                    "bestStreak": run["bestStreak"],
+                    "avgReaction": run["avgReaction"],
+                    "createdAt": run["createdAt"],
+                }
+        total_seconds = sum(run["duration"] for run in runs)
+        recent = runs[:10]
+        avg_recent = round(sum(run["score"] for run in recent) / len(recent), 1) if recent else 0
+        return {
+            "runs": len(runs),
+            "seconds": round(total_seconds, 1),
+            "minutes": round(total_seconds / 60.0, 1),
+            "lastAt": runs[0]["createdAt"] if runs else "",
+            "bests": bests,
+            "avgRecent": avg_recent,
+        }
+
     # -- key/value -----------------------------------------------------
     def get_kv(self, key: str, default=None):
         with self._lock, self._connect() as conn:
@@ -413,6 +539,8 @@ class Store:
             messages = conn.execute("SELECT COUNT(*) AS n FROM messages").fetchone()["n"]
             analyses = conn.execute("SELECT COUNT(*) AS n FROM analyses").fetchone()["n"]
             drills = conn.execute("SELECT COUNT(*) AS n FROM drill_log").fetchone()["n"]
+            aim_runs = conn.execute("SELECT COUNT(*) AS n FROM aim_runs").fetchone()["n"]
+            aim_seconds = conn.execute("SELECT COALESCE(SUM(duration), 0) AS n FROM aim_runs").fetchone()["n"]
             duration = conn.execute("SELECT COALESCE(SUM(duration), 0) AS n FROM analyses").fetchone()["n"]
             minutes = conn.execute("SELECT COALESCE(SUM(minutes), 0) AS n FROM drill_log").fetchone()["n"]
         return {
@@ -420,6 +548,8 @@ class Store:
             "messages": int(messages),
             "analyses": int(analyses),
             "drills": int(drills),
+            "aimRuns": int(aim_runs),
+            "aimSeconds": float(aim_seconds),
             "analyzedSeconds": float(duration),
             "drillMinutes": float(minutes),
         }
@@ -444,7 +574,13 @@ class Store:
                     "overall": score.get("overall"),
                 }
             )
-        return {"analyses": analyses, "drills": self.list_drills(200), "stats": self.stats()}
+        return {
+            "analyses": analyses,
+            "drills": self.list_drills(200),
+            "aimRuns": self.list_aim_runs(limit=120),
+            "aim": self.aim_summary(),
+            "stats": self.stats(),
+        }
 
     def export_payload(self) -> dict:
         with self._lock, self._connect() as conn:
@@ -452,6 +588,7 @@ class Store:
             messages = conn.execute("SELECT * FROM messages ORDER BY id ASC").fetchall()
             analyses = conn.execute("SELECT * FROM analyses ORDER BY created_at ASC").fetchall()
             drills = conn.execute("SELECT * FROM drill_log ORDER BY id ASC").fetchall()
+            aim_runs = conn.execute("SELECT * FROM aim_runs ORDER BY id ASC").fetchall()
             kv = conn.execute("SELECT * FROM kv").fetchall()
         return {
             "sessions": [dict(row) for row in sessions],
@@ -462,15 +599,17 @@ class Store:
                 for row in analyses
             ],
             "drills": [dict(row) for row in drills],
+            "aimRuns": [dict(row, detail=safe_json_value(row["detail"], {})) for row in aim_runs],
             "kv": {row["key"]: safe_json_value(row["value"], None) for row in kv},
         }
 
     def reset(self, scope: str = "all") -> None:
         tables = {
-            "all": ["messages", "sessions", "analyses", "drill_log"],
+            "all": ["messages", "sessions", "analyses", "drill_log", "aim_runs"],
             "sessions": ["messages", "sessions"],
             "analyses": ["analyses"],
             "drills": ["drill_log"],
+            "aim": ["aim_runs"],
         }.get(scope)
         if not tables:
             raise ValueError("Unknown reset scope")

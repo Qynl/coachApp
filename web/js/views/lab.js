@@ -19,7 +19,7 @@ export const meta = {
   title: "Meta Lab",
   sub: "Loadouts, matchups, plans and your own patch notes",
   icon: "lab",
-  key: "4",
+  key: "5",
 };
 
 const SAVED_KEY = "fa.builds";

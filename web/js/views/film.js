@@ -10,13 +10,14 @@ import { gameOf } from "../features/knowledge.js";
 import { createTrimmer } from "../ui/trimmer.js";
 import { callout, card, emptyState, pageHead, tag } from "../ui/kit.js";
 import { renderReport, refreshDerived } from "./filmReport.js";
+import { renderStudio } from "./studio.js";
 
 export const meta = {
   id: "film",
   title: "Film Room",
   sub: "Trim the moment. Read the frame. Fix the habit.",
   icon: "film",
-  key: "3",
+  key: "4",
 };
 
 const QUALITY_OPTIONS = [
@@ -34,6 +35,7 @@ export async function mount(root, options = {}) {
   let busy = null;
   let phase = "idle";
   let reportView = null;
+  let studioView = null;
   let showSavedReport = false;
   let stripToken = 0;
   let visionChoice = state.settings?.visionModel || "";
@@ -1053,7 +1055,46 @@ export async function mount(root, options = {}) {
     return `${game} · ${clip || "clip"} · ${date}`;
   }
 
+  function openStudio(analysis) {
+    reportView?.destroy?.();
+    reportView = null;
+    studioView?.destroy();
+    studioView = null;
+    reportRoot.textContent = "";
+    head.classList.add("hidden");
+    dropCard.classList.add("hidden");
+    workspace.classList.add("hidden");
+    hideProgress();
+    const media = lab?.loaded
+      ? {
+          src: video.currentSrc || video.src,
+          start: lab.range.start,
+          end: lab.range.end,
+          duration: lab.duration,
+          filename: lab.filename,
+          width: video.videoWidth || 0,
+          height: video.videoHeight || 0,
+        }
+      : null;
+    studioView = renderStudio(analysis, {
+      source: media,
+      onBack: () => {
+        if (!studioView) return;
+        studioView.destroy();
+        studioView = null;
+        reportRoot.textContent = "";
+        showReport(analysis, { fromParam: showSavedReport });
+        reportRoot.scrollIntoView({ block: "start" });
+      },
+    });
+    reportRoot.append(studioView.el);
+    studioView.el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
   function showReport(analysis, { fromParam }) {
+    studioView?.destroy();
+    studioView = null;
+    head.classList.remove("hidden");
     reportView?.destroy?.();
     reportRoot.textContent = "";
     showSavedReport = Boolean(fromParam);
@@ -1069,6 +1110,7 @@ export async function mount(root, options = {}) {
         }
       },
       onUpdate: () => {},
+      onPresent: () => openStudio(analysis),
     });
     reportRoot.append(reportView.el);
     if (fromParam) {
@@ -1092,10 +1134,13 @@ export async function mount(root, options = {}) {
     trimmerMount.textContent = "";
     frames = [];
     renderFrames();
+    studioView?.destroy();
+    studioView = null;
     reportView?.destroy?.();
     reportView = null;
     reportRoot.textContent = "";
     showSavedReport = false;
+    head.classList.remove("hidden");
     renderHeadActions();
     history.replaceState(null, "", "#/film");
     hideProgress();
@@ -1168,6 +1213,7 @@ export async function mount(root, options = {}) {
     if (busy) busy.abort();
     stripToken += 1;
     if (trimmer) trimmer.destroy();
+    studioView?.destroy();
     reportView?.destroy?.();
     if (lab) lab.destroy();
   };

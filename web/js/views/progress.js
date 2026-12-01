@@ -4,6 +4,7 @@ import { navigate } from "../core/nav.js";
 import { on, set, state } from "../core/store.js";
 import { toast } from "../core/toast.js";
 import { drillsFor } from "../data/drills.js";
+import { AIM_MODES, gradeRun } from "../data/aim.js";
 import { gameOf } from "../features/knowledge.js";
 import { DIMENSIONS } from "../features/analyze.js";
 import {
@@ -25,7 +26,7 @@ export const meta = {
   title: "Progress",
   sub: "Evidence over vibes: scores, streaks and what to fix next",
   icon: "progress",
-  key: "6",
+  key: "7",
 };
 
 export async function mount(root) {
@@ -64,6 +65,10 @@ export async function mount(root) {
 
   function filteredDrills() {
     return (progress.drills || []).filter((entry) => filter === "all" || entry.game === filter);
+  }
+
+  function filteredAim() {
+    return (progress.aimRuns || []).filter((run) => filter === "all" || run.game === filter);
   }
 
   function renderFilters() {
@@ -110,15 +115,16 @@ export async function mount(root) {
 
     const analyses = filteredAnalyses();
     const drills = filteredDrills();
+    const aimRuns = filteredAim();
     const stats = progress.stats || {};
     const series = overallSeries(analyses, "");
     const overall = recentOverall(analyses, "", 5);
     const dims = dimensionAverages(analyses, "");
     const deltas = dimensionDeltas(analyses, "");
-    const streak = computeStreak(drills, analyses);
+    const streak = computeStreak(drills, analyses, aimRuns);
     const focus = focusSuggestions(state.game, dims, 3);
 
-    if (!analyses.length && !drills.length) {
+    if (!analyses.length && !drills.length && !aimRuns.length) {
       content.append(
         card({
           title: "No data yet",
@@ -127,13 +133,18 @@ export async function mount(root) {
           body: emptyState({
             iconName: "progress",
             title: "Your training history starts empty",
-            text: "Run a text session, break down a clip, or log a drill. Scores and streaks appear here automatically and are saved locally.",
+            text: "Run an aim drill, break down a clip, or log a timed drill. Scores, streaks and the heatmap appear here automatically and are saved locally.",
             action: h(
               "div",
-              { class: "row", style: "gap:6px" },
+              { class: "row wrap", style: "gap:6px" },
               h(
                 "button",
-                { class: "btn sm primary", type: "button", onclick: () => navigate("film") },
+                { class: "btn sm primary", type: "button", onclick: () => navigate("aim") },
+                "Open Aim Lab",
+              ),
+              h(
+                "button",
+                { class: "btn sm", type: "button", onclick: () => navigate("film") },
                 "Break down a clip",
               ),
               h(
@@ -214,7 +225,7 @@ export async function mount(root) {
       ),
     });
 
-    const heat = heatmapCells(drills, analyses, 98);
+    const heat = heatmapCells(drills, analyses, 98, aimRuns);
     const heatCard = card({
       title: "Practice heatmap",
       sub: "Last 14 weeks of activity",
@@ -334,10 +345,97 @@ export async function mount(root) {
       ),
     });
 
+    const aimBests = {};
+    for (const run of aimRuns) {
+      if (!aimBests[run.mode] || run.score > aimBests[run.mode].score) aimBests[run.mode] = run;
+    }
+    const aimMinutes = Math.round(aimRuns.reduce((sum, run) => sum + (Number(run.duration) || 0), 0) / 60);
+    const aimAccuracy = aimRuns.length
+      ? aimRuns.reduce((sum, run) => sum + (Number(run.accuracy) || 0), 0) / aimRuns.length
+      : 0;
+    const aimBest = aimRuns.reduce((top, run) => Math.max(top, Number(run.score) || 0), 0);
+    const aimCard = card({
+      title: "Aim performance",
+      sub: aimRuns.length
+        ? `${aimRuns.length} measured run${aimRuns.length === 1 ? "" : "s"} · ${aimMinutes} min`
+        : "Six drills, measured and saved locally",
+      iconName: "target",
+      actions: [
+        h(
+          "button",
+          { class: "btn sm primary", type: "button", onclick: () => navigate("aim") },
+          icon("crosshair", 13),
+          "Open Aim Lab",
+        ),
+      ],
+      body: aimRuns.length
+        ? h(
+            "div",
+            { class: "stack" },
+            h(
+              "div",
+              { class: "grid grid-4" },
+              statBlock({
+                value: aimBest.toLocaleString("en-US"),
+                label: "Top score",
+                note: "Across all drills",
+                noteKind: "good",
+              }),
+              statBlock({
+                value: `${Math.round(aimAccuracy * 100)}%`,
+                label: "Average accuracy",
+                note: "All aim runs in filter",
+              }),
+              statBlock({
+                value: aimRuns.length,
+                label: "Runs logged",
+                note: `${aimMinutes} minutes of aim reps`,
+              }),
+              statBlock({
+                value: Object.keys(aimBests).length,
+                suffix: "/ 6",
+                label: "Drills covered",
+                note: "Run the rest to compare",
+              }),
+            ),
+            h(
+              "div",
+              { class: "aim-pb-grid" },
+              ...AIM_MODES.map((mode) => {
+                const best = aimBests[mode.id];
+                const grade = best ? gradeRun(best) : null;
+                return h(
+                  "button",
+                  {
+                    class: "aim-pb",
+                    type: "button",
+                    title: best ? `${mode.name}: ${best.score} points` : `Run the ${mode.name} drill`,
+                    onclick: () => navigate("aim"),
+                  },
+                  h("span", { class: `aim-grade aim-grade-sm aim-grade-${grade?.tone || "c"}` }, grade?.letter || "·"),
+                  h("span", { class: "aim-pb-name" }, mode.name),
+                  h("span", { class: "aim-pb-score" }, best ? best.score.toLocaleString("en-US") : "—"),
+                );
+              }),
+            ),
+          )
+        : emptyState({
+            iconName: "crosshair",
+            title: "No aim runs yet",
+            text: "Fifteen seconds is enough to set a baseline. The Aim Lab records accuracy, speed and reaction time, then tracks every personal best.",
+            action: h(
+              "button",
+              { class: "btn sm primary", type: "button", onclick: () => navigate("aim") },
+              "Run the first drill",
+            ),
+          }),
+    });
+
     content.append(
       h("div", { class: "progress-grid" }, radarCard, h("div", { class: "stack" }, focusCard, heatCard)),
       trendCard,
       deltaCard,
+      aimCard,
     );
 
     const logCard = card({

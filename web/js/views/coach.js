@@ -16,7 +16,7 @@ export const meta = {
   title: "Coach",
   sub: "Live coaching, loadouts, matchups and plans",
   icon: "coach",
-  key: "2",
+  key: "3",
 };
 
 export async function mount(root, options = {}) {

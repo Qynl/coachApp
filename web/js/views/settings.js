@@ -20,7 +20,7 @@ export const meta = {
   title: "Settings",
   sub: "Connection, models, generation and local data",
   icon: "settings",
-  key: "8",
+  key: "9",
 };
 
 const KEEP_ALIVE = ["0", "30s", "2m", "5m", "10m", "30m", "1h"];
