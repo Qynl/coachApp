@@ -90,11 +90,11 @@ export function renderStudio(analysis, { source = null, onBack } = {}) {
       "div",
       { class: "studio-hero-copy" },
       h("div", { class: "eyebrow" }, h("span", { class: "dot" }), "DIRECTOR · LOCAL FILM"),
-      h("h2", { class: "studio-title" }, "Turn this read into a film."),
+      h("h2", { class: "studio-title" }, "Your coach turns this read into a film."),
       h(
         "p",
-        { class: "studio-sub" },
-        `A short, spoken breakdown of ${game.name} — AI writes the cut, the canvas cuts the clip, and every second stays on this machine.`,
+        { class: "studio-sub", id: "studio-sub" },
+        `The coach presents a chaptered breakdown of ${game.name} — AI writes the cut, the canvas cuts the clip, and every second stays on this machine.`,
       ),
       h("div", { class: "studio-badges" }, sourceBadge, voiceBadge, lengthBadge),
     ),
@@ -507,6 +507,7 @@ export function renderStudio(analysis, { source = null, onBack } = {}) {
           "div",
           { class: "studio-beat-copy" },
           h("div", { class: "studio-beat-kicker mono" }, `${time}${segment.end && source ? ` – ${clock(segment.end)}` : ""}`),
+          h("div", { class: "studio-beat-chapter mono" }, `CHAPTER ${String(index + 1).padStart(2, "0")} · ${segment.chapter || segment.title || `Beat ${index + 1}`}`),
           h("div", { class: "studio-beat-title" }, segment.title || `Beat ${index + 1}`),
           segment.callout ? h("div", { class: "studio-beat-callout" }, segment.callout) : null,
           h("div", { class: "studio-beat-narration" }, segment.narration),
@@ -518,6 +519,10 @@ export function renderStudio(analysis, { source = null, onBack } = {}) {
 
   function applyPlan(nextPlan) {
     plan = nextPlan;
+    const sub = document.getElementById("studio-sub");
+    if (sub && plan?.coach?.name) {
+      sub.textContent = `${plan.coach.name} presents a chaptered breakdown of ${game.name} — AI writes the cut, the canvas cuts the clip, and every second stays on this machine.`;
+    }
     titleInput.value = plan.title || "";
     filenameInput.value = defaultFilename(plan);
     filenameTouched = false;

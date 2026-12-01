@@ -12,10 +12,21 @@ import { clamp } from "../core/dom.js";
 import { state } from "../core/store.js";
 import { extractJson } from "./analyze.js";
 import { gameOf } from "./knowledge.js";
+import { personaById } from "../data/personas.js";
 
 const MAX_SEGMENTS = 5;
 const MIN_SEGMENT = 1.6;
 const MAX_SEGMENT = 9;
+
+function coachOf() {
+  const persona = personaById(state.persona);
+  return {
+    name: persona.name,
+    role: persona.role,
+    color: persona.color,
+    initials: persona.initials,
+  };
+}
 
 function sentences(text, limit = 2) {
   const clean = String(text || "")
@@ -216,6 +227,7 @@ function fallbackPlan(analysis, source) {
       title: beat.title,
       callout: beat.callout,
       narration: beat.narration,
+      chapter: oneLine(beat.title, 40),
       frame: frame?.url || pickFrame(frames, time.start + 0.2, index),
     };
   });
@@ -239,6 +251,7 @@ function fallbackPlan(analysis, source) {
     ),
     source: "fallback",
     game: analysis.game,
+    coach: coachOf(),
   };
 }
 
@@ -282,6 +295,7 @@ function normalizePlan(raw, analysis, source) {
       title: oneLine(item.title || item.label || `Beat ${clean.length + 1}`, 58),
       callout: oneLine(item.callout || item.lesson || item.focus || "", 76),
       narration,
+      chapter: oneLine(item.chapter || item.title || item.label || `Beat ${clean.length + 1}`, 40),
       frame: pickFrame(frames, start + 0.2, clean.length),
     });
   }
@@ -328,6 +342,7 @@ function normalizePlan(raw, analysis, source) {
     cta,
     source: "ai",
     game: analysis.game,
+    coach: coachOf(),
   };
 }
 
@@ -366,9 +381,9 @@ function promptFor(analysis, source) {
     "You write a tight voiceover cut that explains one clip better than a raw VOD review.",
     "Return ONLY one JSON object. No markdown, no commentary.",
     "The voice is calm, specific and second person. Never invent kills, ranks, round scores, opponents or events that are not in the evidence.",
-    "The film should teach one repeatable habit. Each beat references what is visible or what the report already established.",
+    "The film should teach one repeatable habit. Each beat references what is visible or what the report already established. Frame it like a coach presenting to the player: a clear chapter opens each beat, the correction lands by the end, and the tone is direct, confident and second person.",
   ].join(" ");
-  const user = `EVIDENCE\n${JSON.stringify(evidence, null, 2)}\n\nWrite the cut.\nJSON shape:\n{\n  "title": "short film title, max 9 words",\n  "subtitle": "game and clip length",\n  "hook": "one spoken sentence that makes the viewer lean in, 18-30 words",\n  "segments": [\n    {\n      "start": ${bounds.start.toFixed(1)},\n      "end": ${Math.min(bounds.end, bounds.start + 4).toFixed(1)},\n      "title": "3-6 word on-screen label",\n      "callout": "short correction, max 8 words",\n      "narration": "spoken explanation, 12-24 words"\n    }\n  ],\n  "takeaway": "one sentence the viewer should remember",\n  "cta": "one concrete drill or next action"\n}\nRules:\n- 3 to 5 segments, in chronological order.\n- start and end are absolute seconds in the source clip, inside ${bounds.start.toFixed(1)}-${bounds.end.toFixed(1)}.\n- Each segment should cover 2-5 seconds of source. Do not overlap.\n- narration should sound natural out loud, 12 to 24 words. No bullet lists, no stage directions, no quotes around it.\n- The last segment is the correction.\n- If the clip has no video, still write 3-4 beats that can play over the saved frames; times are ignored.`;
+  const user = `EVIDENCE\n${JSON.stringify(evidence, null, 2)}\n\nWrite the cut.\nJSON shape:\n{\n  "title": "short film title, max 9 words",\n  "subtitle": "game and clip length",\n  "hook": "one spoken sentence that makes the viewer lean in, 18-30 words",\n  "segments": [\n    {\n      "start": ${bounds.start.toFixed(1)},\n      "end": ${Math.min(bounds.end, bounds.start + 4).toFixed(1)},\n      "title": "3-6 word on-screen label",\n      "chapter": "short chapter name, max 6 words",\n      "callout": "short correction, max 8 words",\n      "narration": "spoken explanation, 12-24 words"\n    }\n  ],\n  "takeaway": "one sentence the viewer should remember",\n  "cta": "one concrete drill or next action"\n}\nRules:\n- 3 to 5 segments, in chronological order.\n- start and end are absolute seconds in the source clip, inside ${bounds.start.toFixed(1)}-${bounds.end.toFixed(1)}.\n- Each segment should cover 2-5 seconds of source. Do not overlap.\n- narration should sound natural out loud, 12 to 24 words. No bullet lists, no stage directions, no quotes around it.\n- The last segment is the correction.\n- If the clip has no video, still write 3-4 beats that can play over the saved frames; times are ignored.`;
   return { system, user };
 }
 

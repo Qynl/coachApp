@@ -524,8 +524,11 @@ export class Presenter {
       const narrationLength =
         buffer?.duration ||
         estimateNarrationSeconds(segment.narration) * 0.88;
-      const base = hasClip ? Math.max(clipLength, 3) : 3.4;
-      const duration = clamp(Math.max(base, narrationLength + 0.55), 3, buffer ? 14 : 8.4);
+      // The chapter card holds for the first CHAPTER_HOLD seconds, so the scene
+      // needs room for the card plus the clip and narration that follow it.
+      const chapterHold = 1.5;
+      const base = hasClip ? Math.max(clipLength + chapterHold, 3) : 3.4;
+      const duration = clamp(Math.max(base, narrationLength + chapterHold + 0.55), 3.6, buffer ? 16 : 9.4);
       const image =
         this.images.get(segment.frame) ||
         this._imageForTime(segment.start) ||
@@ -539,6 +542,8 @@ export class Presenter {
         clipLength,
         narrationLength,
         title: segment.title,
+        chapter: segment.chapter,
+        chapterHold,
         callout: segment.callout,
         text: segment.narration,
         image,
@@ -707,6 +712,116 @@ export class Presenter {
     ctx.restore();
   }
 
+  _coach() {
+    return this.plan?.coach || { name: "Coach", role: "coach", color: ACCENT, initials: "FA" };
+  }
+
+  // A stylized "talking head" host badge drawn with canvas primitives so it
+  // never depends on an external image. The pulsing ring animates while the
+  // coach is narrating, giving the film a presenter rather than a caption overlay.
+  _drawCoachBadge(ctx, width, height, elapsed, talking) {
+    const coach = this._coach();
+    const cx = width - 152;
+    const cy = height - 168;
+    const r = 46;
+    ctx.save();
+    const lift = talking ? 1 + Math.abs(Math.sin(elapsed * 9)) * 0.03 : 1;
+    // backing plate
+    ctx.fillStyle = "rgba(5,7,12,0.72)";
+    roundRect(ctx, cx - r - 14, cy - r - 14, (r + 14) * 2, (r + 14) * 2, 18);
+    ctx.fill();
+    // talking pulse rings
+    if (talking) {
+      for (let i = 0; i < 3; i += 1) {
+        const phase = (elapsed * 1.6 + i * 0.33) % 1;
+        const ringR = r + 6 + phase * 34;
+        ctx.globalAlpha = (1 - phase) * 0.45;
+        ctx.strokeStyle = coach.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR * lift, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    // avatar disc
+    const grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    grad.addColorStop(0, coach.color);
+    grad.addColorStop(1, ACCENT_2);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * lift, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(10,8,14,0.85)";
+    ctx.font = `800 ${Math.round(r * 0.62)}px ${FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(coach.initials || "FA", cx, cy + 1);
+    // name + role
+    ctx.fillStyle = INK;
+    ctx.font = `700 16px ${FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(coach.name, cx, cy - r - 28);
+    ctx.fillStyle = MUTED;
+    ctx.font = `600 11px ${FONT}`;
+    ctx.letterSpacing = "1.5px";
+    ctx.fillText(String(coach.role || "coach").toUpperCase(), cx, cy - r - 12);
+    ctx.restore();
+  }
+
+  // A full-screen chapter title card that wipes in at the start of each beat,
+  // framing the clip as a chapter in a coach presentation rather than a raw clip.
+  _drawChapterCard(ctx, scene, elapsed, width, height, progress) {
+    const coach = this._coach();
+    const total = Math.max(1, (this.plan.segments || []).length);
+    const hold = clamp(elapsed / 0.42, 0, 1);
+    this._background(ctx, width, height, scene.image, 0.42);
+    ctx.save();
+    ctx.globalAlpha = hold;
+    ctx.fillStyle = coach.color;
+    ctx.font = `700 13px ${FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.letterSpacing = "3px";
+    ctx.fillText("CHAPTER", 60, height * 0.33);
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = hold;
+    const maxWidth = Math.min(1020, width - 120);
+    ctx.fillStyle = INK;
+    const size = fitFont(ctx, scene.chapter || scene.title, maxWidth, 72, 44, 800, 2);
+    ctx.font = `800 ${size}px ${FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    let y = height * 0.36;
+    for (const line of wrapLines(ctx, scene.chapter || scene.title, maxWidth, 2)) {
+      ctx.fillText(line, 60, y);
+      y += size * 1.06;
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = hold;
+    ctx.fillStyle = "rgba(7,8,13,0.6)";
+    roundRect(ctx, 60, height - 96, 260, 40, 20);
+    ctx.fill();
+    ctx.fillStyle = ACCENT_2;
+    ctx.font = `700 13px ${FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.letterSpacing = "1.5px";
+    ctx.fillText(
+      `${String(scene.index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}  ·  ${String(coach.name).toUpperCase()}`,
+      190,
+      height - 76,
+    );
+    ctx.restore();
+    this._brand(ctx, width, 56, 46, true);
+    this._progress(ctx, width, height, progress);
+  }
+
   _sceneAlpha(elapsed, duration) {
     const fadeIn = clamp(elapsed / 0.36, 0, 1);
     const fadeOut = clamp((duration - elapsed) / 0.24, 0, 1);
@@ -723,7 +838,18 @@ export class Presenter {
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.letterSpacing = "3px";
-    ctx.fillText("THE FILM", 60, height * 0.36);
+    ctx.fillText("THE FILM", 60, height * 0.34);
+    ctx.restore();
+
+    // Coach presenter line — names the host so the film reads as a presentation.
+    const coach = this._coach();
+    ctx.save();
+    ctx.fillStyle = coach.color;
+    ctx.font = `700 14px ${FONT}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.letterSpacing = "2px";
+    ctx.fillText(`PRESENTED BY ${String(coach.name).toUpperCase()}`, 60, height * 0.4);
     ctx.restore();
 
     ctx.save();
@@ -773,7 +899,30 @@ export class Presenter {
     this._progress(ctx, width, height, progress);
   }
 
+  // Renders the actual clip footage at reduced opacity behind the chapter card,
+  // so the card wipes in over live footage rather than a static field.
+  _drawChapterClipPreview(ctx, scene, elapsed, width, height, hold) {
+    const t = clamp(elapsed / hold, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = 0.26 * t;
+    if (this.video && scene.start != null) {
+      drawCover(ctx, this.video, width, height, 1.04);
+    } else if (scene.image) {
+      drawCover(ctx, scene.image, width, height, 1.06);
+    }
+    ctx.restore();
+  }
+
   _drawClip(ctx, scene, elapsed, width, height, progress) {
+    // Chapter card: each beat opens on a title card that holds briefly, then
+    // wipes into the actual clip, mirroring how a coach presentation lays out
+    // each chapter before showing the footage.
+    const chapterHold = scene.chapterHold ?? 1.5;
+    if (elapsed < chapterHold) {
+      this._drawChapterCard(ctx, scene, elapsed, width, height, progress);
+      this._drawChapterClipPreview(ctx, scene, elapsed, width, height, chapterHold);
+      return;
+    }
     ctx.fillStyle = "#07080d";
     ctx.fillRect(0, 0, width, height);
     const motion = scene.duration ? elapsed / scene.duration : 0;
@@ -918,6 +1067,16 @@ export class Presenter {
     ctx.letterSpacing = "1.5px";
     ctx.fillText("FRAME ADVANTAGE  ·  TRAIN THE DECISION, NOT JUST THE AIM", 60, height - 34);
     ctx.restore();
+
+    const outCoach = this._coach();
+    ctx.save();
+    ctx.fillStyle = "rgba(235,232,225,0.5)";
+    ctx.font = `600 13px ${FONT}`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.letterSpacing = "1.5px";
+    ctx.fillText(`— ${outCoach.name}, ${outCoach.role || "coach"}`, width - 60, height - 34);
+    ctx.restore();
     this._progress(ctx, width, height, progress);
   }
 
@@ -951,6 +1110,18 @@ export class Presenter {
       ctx.fillStyle = "#07080d";
       ctx.fillRect(0, 0, width, height);
     }
+    ctx.restore();
+
+    // The coach host badge is drawn on every scene so the film always reads as
+    // a presenter talking to the viewer, not a bare caption overlay. It pulses
+    // while narration is actually playing.
+    const talking =
+      this.options.narration &&
+      (this.voiceMode === "system" || this.voiceMode === "browser") &&
+      scene.audio;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    this._drawCoachBadge(ctx, width, height, elapsed, Boolean(talking));
     ctx.restore();
   }
 
@@ -1038,6 +1209,7 @@ export class Presenter {
 
   async _enterScene(scene, offset = 0, withAudio = true) {
     this._stopPreviewVoice();
+    this._chapterHoldRemaining = null;
     if (this.video) {
       if (scene.kind === "clip" && scene.start != null) {
         const target = clamp(scene.start + offset, 0, Math.max(0, this.video.duration - 0.05));
@@ -1049,17 +1221,12 @@ export class Presenter {
             /* draw the closest frame */
           }
         }
-        if (offset < scene.clipLength) {
-          this.video.muted = false;
-          this.video.volume = 0.62;
-          try {
-            await this.video.play();
-          } catch (error) {
-            /* autoplay may be blocked until the next click */
-          }
-        } else {
-          this.video.pause();
-        }
+        // Park the clip at its start frame while the chapter card holds; the
+        // play loop releases it after the hold so the full clip is shown.
+        this.video.muted = false;
+        this.video.volume = 0.62;
+        this.video.pause();
+        this._chapterHoldRemaining = Math.max(0, Math.min(scene.clipLength, (scene.chapterHold ?? 1.5) - offset));
       } else {
         this.video.pause();
       }
@@ -1123,8 +1290,15 @@ export class Presenter {
           const shown = Math.min(elapsed, scene.duration);
           this.drawScene(scene, shown);
           this._tick(sceneIndex, shown);
-          if (scene.kind === "clip" && this.video && elapsed >= scene.clipLength && !this.video.paused) {
-            this.video.pause();
+          if (scene.kind === "clip" && this.video) {
+            const hold = scene.chapterHold ?? 1.5;
+            if (this._chapterHoldRemaining != null && elapsed >= hold) {
+              this._chapterHoldRemaining = null;
+              try { this.video.play(); } catch (error) { /* autoplay may be blocked */ }
+            }
+            if (elapsed >= hold + scene.clipLength && !this.video.paused) {
+              this.video.pause();
+            }
           }
           if (elapsed >= scene.duration) {
             resolve();
@@ -1292,17 +1466,16 @@ export class Presenter {
         const scene = this.scenes[index];
         if (!scene) continue;
         if (renderVideo && scene.kind === "clip" && scene.start != null) {
+          // The chapter card holds for the first moments of the beat; keep the
+          // clip parked at its start frame until the card has wiped in, so the
+          // full clip is shown to the viewer after the title.
           renderVideo.currentTime = clamp(scene.start, 0, Math.max(0, renderVideo.duration - 0.05));
           try {
             await waitEvent(renderVideo, "seeked", 7000);
           } catch (error) {
             /* freeze on the nearest decodable frame */
           }
-          try {
-            await renderVideo.play();
-          } catch (error) {
-            /* canvas still captures the seeked frame */
-          }
+          renderVideo.pause();
         } else if (renderVideo) {
           renderVideo.pause();
         }
@@ -1335,8 +1508,14 @@ export class Presenter {
             const elapsed = (performance.now() - wallStart) / 1000;
             const shown = Math.min(elapsed, sceneDuration);
             this.drawScene(scene, shown);
-            if (scene.kind === "clip" && renderVideo && elapsed >= scene.clipLength && !renderVideo.paused) {
-              renderVideo.pause();
+            if (scene.kind === "clip" && renderVideo) {
+              const hold = scene.chapterHold ?? 1.5;
+              if (elapsed >= hold && renderVideo.paused && renderVideo.readyState > 1) {
+                try { renderVideo.play(); } catch (error) { /* capture the seeked frame */ }
+              }
+              if (elapsed >= hold + scene.clipLength && !renderVideo.paused) {
+                renderVideo.pause();
+              }
             }
             const overall = clamp((scene.offset + shown) / this.total, 0, 1);
             onProgress?.({

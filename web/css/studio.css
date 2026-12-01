@@ -464,6 +464,17 @@
   text-overflow: ellipsis;
 }
 
+.studio-beat-chapter {
+  color: var(--accent-2);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .studio-beat-title {
   font-size: 11px;
   font-weight: 700;
