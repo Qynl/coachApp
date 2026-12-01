@@ -1,5 +1,5 @@
 /* ============================================================================
-   Base + shell — Tactical Ops Console
+   Base + shell — Blueprint Spec Sheet
    ========================================================================== */
 
 *,
@@ -29,39 +29,25 @@ body {
   overflow: hidden;
 }
 
-/* Ambient — an intentional ops-console field: a faint command grid, a single
-   top accent wash, and a slow scanline sweep. Deliberate, not decorative. */
+/* Ambient — graph paper. A faint engineering grid over warm off-white,
+   with a single top ink rule. Reads as a spec sheet, not a dashboard. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(900px 540px at 50% -16%, rgba(var(--accent-rgb), 0.12), transparent 64%),
-    radial-gradient(700px 500px at 100% 110%, rgba(var(--accent-2-rgb), 0.06), transparent 60%),
-    linear-gradient(180deg, #070910 0%, #05060a 58%, #040508 100%);
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.6;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
-    linear-gradient(180deg, transparent 0%, rgba(var(--accent-rgb), 0.04) 50%, transparent 100%);
-  background-size: 46px 46px, 46px 46px, 100% 8px;
-  mask-image: radial-gradient(120% 100% at 50% 0%, rgba(0, 0, 0, 0.9), transparent 78%);
-  -webkit-mask-image: radial-gradient(120% 100% at 50% 0%, rgba(0, 0, 0, 0.9), transparent 78%);
+    linear-gradient(rgba(22, 34, 56, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(22, 34, 56, 0.05) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(22, 34, 56, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 100% 100%;
+  background-position: -1px -1px, -1px -1px, 0 0;
 }
 
 ::selection {
-  background: rgba(var(--accent-rgb), 0.34);
-  color: #fff;
+  background: rgba(var(--accent-rgb), 0.22);
+  color: var(--text);
 }
 
 a {
@@ -91,7 +77,7 @@ button {
 :focus-visible {
   outline: none;
   box-shadow: var(--focus);
-  border-radius: 6px;
+  border-radius: 3px;
 }
 
 h1,
@@ -112,25 +98,25 @@ img {
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(22, 34, 56, 0.28);
   border: 2px solid transparent;
   background-clip: padding-box;
-  border-radius: 10px;
+  border-radius: 11px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.5);
   background-clip: padding-box;
 }
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--accent-rgb), 0.3) transparent;
+  scrollbar-color: rgba(var(--accent-rgb), 0.4) transparent;
 }
 
 /* --------------------------------------------------------------------------
@@ -147,7 +133,7 @@ img {
   min-height: 0;
 }
 
-/* Rail — angular ops rail with a signal edge */
+/* Rail — ink-on-paper navigation rail with a drafting edge */
 .rail {
   grid-row: 1 / span 2;
   display: flex;
@@ -155,12 +141,9 @@ img {
   align-items: center;
   gap: 10px;
   padding: 14px 9px;
-  border-right: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(11, 14, 21, 0.92), rgba(6, 8, 13, 0.96));
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  border-right: 1px solid var(--line-2);
+  background: var(--panel-hi);
   z-index: 20;
-  clip-path: var(--cut);
 }
 
 .rail-brand {
@@ -169,20 +152,18 @@ img {
   width: 42px;
   height: 42px;
   margin-bottom: 6px;
-  border-radius: 11px;
-  background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.95), rgba(var(--accent-2-rgb), 0.75));
-  color: var(--accent-ink);
+  border: 1.5px solid var(--text);
+  background: var(--text);
+  color: var(--panel-hi);
   font-family: var(--mono);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.04em;
-  box-shadow: 0 12px 30px -12px rgba(var(--accent-rgb), 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  text-decoration: none;
 }
 .rail-brand:hover {
   text-decoration: none;
-  filter: brightness(1.08);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .rail-nav {
@@ -198,10 +179,10 @@ img {
   place-items: center;
   width: 100%;
   height: 44px;
-  border-radius: 10px;
   color: var(--text-3);
-  transition: color var(--fast) var(--ease), background var(--fast) var(--ease),
-    transform var(--fast) var(--ease);
+  border: 1px solid transparent;
+  transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease),
+    background var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
 .nav-btn svg {
   width: 20px;
@@ -209,28 +190,17 @@ img {
 }
 .nav-btn:hover {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--line-2);
+  background: var(--panel);
 }
 .nav-btn.is-active {
-  color: var(--text);
-  background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.2), rgba(var(--accent-rgb), 0.06));
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-.nav-btn.is-active::before {
-  content: "";
-  position: absolute;
-  left: -9px;
-  top: 50%;
-  width: 3px;
-  height: 22px;
-  transform: translateY(-50%);
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
-  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.9);
+  color: var(--accent);
+  border-color: var(--line-accent);
+  background: rgba(var(--accent-rgb), 0.06);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .nav-btn.is-active svg {
-  filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.6));
+  color: var(--accent);
 }
 
 .nav-tip {
@@ -239,16 +209,16 @@ img {
   top: 50%;
   translate: 0 -50%;
   padding: 5px 9px;
-  border-radius: 8px;
   border: 1px solid var(--line-2);
-  background: #11141d;
+  border-radius: 4px;
+  background: var(--panel-hi);
   color: var(--text);
-  font-size: 11.5px;
+  font-family: var(--mono);
+  font-size: 11px;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--fast) var(--ease), translate var(--fast) var(--ease);
-  box-shadow: var(--shadow);
   z-index: 60;
 }
 .nav-tip kbd {
@@ -270,9 +240,9 @@ img {
   gap: 4px;
   width: 100%;
   padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--panel);
 }
 .topbar .game-switch {
   display: none;
@@ -281,7 +251,7 @@ img {
   display: grid;
   place-items: center;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 4px;
   color: var(--text-3);
   font-family: var(--mono);
   font-size: 10px;
@@ -291,12 +261,11 @@ img {
 }
 .game-btn:hover {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--panel-hi);
 }
 .game-btn.is-active {
   color: var(--accent-ink);
-  background: linear-gradient(150deg, var(--accent), var(--accent-2));
-  box-shadow: 0 8px 18px -10px rgba(var(--accent-rgb), 0.9);
+  background: var(--accent);
 }
 
 /* Topbar */
@@ -305,10 +274,8 @@ img {
   align-items: center;
   gap: 18px;
   padding: 0 24px 0 26px;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(9, 11, 17, 0.82), rgba(9, 11, 17, 0.48));
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line-2);
+  background: var(--panel-hi);
   z-index: 18;
 }
 
@@ -331,14 +298,13 @@ img {
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--text-4);
+  color: var(--text-3);
 }
 .eyebrow .dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.9);
 }
 .crumb-title {
   font-size: 19px;
@@ -348,6 +314,7 @@ img {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--text);
 }
 .crumb-sub {
   display: none;
@@ -382,7 +349,7 @@ img {
 @keyframes view-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -409,16 +376,15 @@ img {
   font-weight: 660;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  color: var(--text);
 }
 .view-title .mark {
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  border: 1px solid rgba(var(--accent-rgb), 0.3);
-  background: rgba(var(--accent-rgb), 0.1);
-  color: var(--accent);
+  border: 1.5px solid var(--text);
+  color: var(--text);
 }
 .view-title .mark svg {
   width: 18px;
@@ -452,8 +418,7 @@ img {
 .boot-mark {
   width: 54px;
   height: 54px;
-  border-radius: 14px;
-  background: linear-gradient(145deg, rgba(var(--accent-rgb), 0.95), rgba(var(--accent-2-rgb), 0.7));
+  border: 2px solid var(--text);
   animation: boot-pulse 1.6s var(--ease) infinite;
 }
 .boot-line {
@@ -466,11 +431,11 @@ img {
   0%,
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.4);
+    border-color: var(--text);
   }
   50% {
     transform: scale(1.06);
-    box-shadow: 0 0 0 14px rgba(var(--accent-rgb), 0);
+    border-color: var(--accent);
   }
 }
 
@@ -540,8 +505,7 @@ img {
     gap: 6px;
     padding: 6px 10px;
     border-right: 0;
-    border-top: 1px solid var(--line);
-    clip-path: none;
+    border-top: 1px solid var(--line-2);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -564,14 +528,8 @@ img {
     height: 44px;
     flex: 0 0 auto;
   }
-  .nav-btn.is-active::before {
-    left: 50%;
-    top: auto;
-    bottom: -6px;
-    width: 20px;
-    height: 2px;
-    transform: translateX(-50%);
-    border-radius: 2px;
+  .nav-btn.is-active {
+    box-shadow: inset 0 -2px 0 var(--accent);
   }
   .rail .game-switch {
     display: none;
@@ -585,7 +543,7 @@ img {
     flex-direction: row;
     width: auto;
     padding: 3px;
-    border-radius: 10px;
+    border-radius: 6px;
     flex: 0 0 auto;
   }
   .game-btn {

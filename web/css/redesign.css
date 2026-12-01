@@ -1,18 +1,14 @@
 /* ============================================================================
    Frame Advantage — full visual remake
-   TACTICAL OPS CONSOLE. Loaded last.
-   This layer handles the view-level / hero / shell surfaces that live in
-   views.css, studio.css and aim.css, applying the tactical ops identity:
-   angular clipped corners, corner-bracket HUD motifs, monospace-forward
-   technical detailing, disciplined signal accent, depth from layered edges
-   + restrained glow. Component-level styling is owned by components.css;
-   this file only adds the ops-console treatment to view surfaces and
-   ensures no glass blur remains anywhere.
+   BLUEPRINT SPEC SHEET. Loaded last.
+   Applies the blueprint spec-sheet treatment to the view-level / hero /
+   shell surfaces that live in views.css, studio.css and aim.css: ink line
+   frames, drafting corner ticks, monospace spec readouts, flat
+   technical-blue accents. No glass, no glow, no gradients on surfaces.
+   Component-level styling is owned by components.css.
    ========================================================================== */
 
-/* Kill any residual glass — tactical ops uses solid layered panels.
-   The wildcard has specificity 0, so class-level rules in the other files
-   still win; override each explicitly. */
+/* Kill any residual glass — blueprint uses solid paper surfaces. */
 *,
 .trim-shade,
 .timer-backdrop,
@@ -24,116 +20,72 @@
 }
 
 /* --------------------------------------------------------------------------
-   Shell
+   Shell refinements
    ------------------------------------------------------------------------- */
-.rail {
-  background: linear-gradient(180deg, rgba(13, 16, 24, 0.96), rgba(6, 8, 13, 0.99));
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04),
-    -22px 0 56px -28px rgba(var(--accent-rgb), 0.45);
-}
-.rail-brand {
-  clip-path: var(--cut-sm);
-  box-shadow: 0 14px 32px -14px rgba(var(--accent-rgb), 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -8px 18px -10px rgba(0, 0, 0, 0.5);
-}
-.nav-btn {
-  transition: color var(--fast) var(--ease), background var(--fast) var(--ease),
-    transform var(--fast) var(--ease-out), box-shadow var(--fast) var(--ease);
-}
-.nav-btn:hover {
-  transform: translateX(2px);
-}
-.nav-btn.is-active {
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -16px rgba(var(--accent-rgb), 0.9);
-}
-.nav-btn.is-active::before {
-  box-shadow: 0 0 16px rgba(var(--accent-rgb), 1);
-}
-.topbar {
-  background: linear-gradient(180deg, rgba(10, 13, 20, 0.94), rgba(9, 11, 17, 0.7));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 26px 46px -40px rgba(0, 0, 0, 1);
-}
-.crumb-title {
-  background: linear-gradient(180deg, #fff, #c2c8d4);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.rail-brand:hover {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 /* --------------------------------------------------------------------------
-   Display type — gradient hero, mono labels
+   Display type — ink spec headings, mono labels
    ------------------------------------------------------------------------- */
 .view-title {
-  background: linear-gradient(180deg, #fff, #9aa2b4);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 40px rgba(var(--accent-rgb), 0.1);
+  color: var(--text);
 }
 .view-title .mark {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 10px 24px -12px rgba(var(--accent-rgb), 0.8);
+  border-color: var(--text);
+  color: var(--text);
 }
 .hero-title {
-  background: linear-gradient(110deg, #fff 0%, var(--accent) 55%, var(--accent-2) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 28px rgba(var(--accent-rgb), 0.25));
+  color: var(--text);
+  font-weight: 680;
+  letter-spacing: -0.035em;
 }
 .hero-title em {
-  background: linear-gradient(110deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--accent);
+  font-style: normal;
 }
 
 /* --------------------------------------------------------------------------
-   Deck hero — clipped ops frame + HUD brackets + scanline
+   Deck hero — ink-framed spec panel with drafting corner ticks
    ------------------------------------------------------------------------- */
 .deck-hero {
   position: relative;
-  clip-path: var(--cut);
-  border-radius: 0;
-  border: 1px solid rgba(var(--accent-rgb), 0.24);
-  background:
-    radial-gradient(120% 130% at 0% 0%, rgba(var(--accent-rgb), 0.2), transparent 56%),
-    radial-gradient(90% 100% at 100% 10%, rgba(79, 210, 255, 0.1), transparent 60%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 42%),
-    rgba(11, 14, 22, 0.88);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
-    0 30px 64px -38px rgba(0, 0, 0, 1), 0 0 60px -38px rgba(var(--accent-rgb), 0.5);
+  border: 1.5px solid var(--text);
+  border-radius: var(--r-md);
+  background: var(--panel-hi);
+  box-shadow: 0 1px 0 rgba(22, 34, 56, 0.04), 0 12px 30px -18px rgba(22, 34, 56, 0.4);
 }
+/* Drafting corner ticks on the hero */
 .deck-hero::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(80% 100% at 100% 0%, #000, transparent 76%);
-  -webkit-mask-image: radial-gradient(80% 100% at 100% 0%, #000, transparent 76%);
+  top: 7px;
+  left: 7px;
+  width: 12px;
+  height: 12px;
+  border-top: 1.5px solid var(--accent);
+  border-left: 1.5px solid var(--accent);
   pointer-events: none;
-  z-index: 0;
+  z-index: 2;
 }
 .deck-hero::after {
   content: "";
   position: absolute;
-  top: -160px;
-  right: -100px;
-  width: 380px;
-  height: 380px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.26), transparent 64%);
-  filter: blur(26px);
-  opacity: 0.65;
+  bottom: 7px;
+  right: 7px;
+  width: 12px;
+  height: 12px;
+  border-bottom: 1.5px solid var(--accent);
+  border-right: 1.5px solid var(--accent);
   pointer-events: none;
-  z-index: 0;
+  z-index: 2;
 }
-.deck-hero > * {
-  position: relative;
-  z-index: 1;
+/* faint graph-paper texture inside the hero */
+.deck-hero > .deck-hero-grid,
+.deck-hero {
+  /* the base grid ambient already provides the paper texture */
 }
 
 /* --------------------------------------------------------------------------
@@ -141,162 +93,298 @@
    ------------------------------------------------------------------------- */
 .quick-tile {
   border-radius: var(--r-md);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 55%),
-    rgba(255, 255, 255, 0.016);
+  background: var(--panel-hi);
   transition: border-color 200ms var(--ease), transform 200ms var(--ease-out),
     box-shadow 200ms var(--ease), background 200ms var(--ease);
 }
 .quick-tile:hover {
-  transform: translateY(-3px);
-  border-color: rgba(var(--accent-rgb), 0.45);
-  box-shadow: 0 22px 44px -26px rgba(var(--accent-rgb), 0.9);
-  background:
-    linear-gradient(180deg, rgba(var(--accent-rgb), 0.11), transparent 55%),
-    rgba(255, 255, 255, 0.02);
+  transform: translateY(-2px);
+  border-color: var(--line-accent);
+  box-shadow: 0 10px 24px -14px rgba(var(--accent-rgb), 0.4);
+  background: rgba(var(--accent-rgb), 0.04);
 }
 .quick-tile .qt-icon {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 20px -10px rgba(var(--accent-rgb), 0.8);
+  border: 1px solid var(--line-2);
 }
 
 /* --------------------------------------------------------------------------
-   Rings & progress — glow
+   Rings & progress — ink, flat
    ------------------------------------------------------------------------- */
 .ring {
-  box-shadow: 0 0 36px -10px rgba(var(--accent-rgb), 0.85),
-    inset 0 0 0 1px rgba(var(--accent-rgb), 0.16);
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 .ring::before {
-  box-shadow: inset 0 0 0 1px var(--line), 0 0 20px -8px rgba(var(--accent-rgb), 0.4);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 .dim-fill {
-  box-shadow: 0 0 14px -2px rgba(var(--accent-rgb), 0.7);
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 
 /* --------------------------------------------------------------------------
-   Messages (coach) — tactical bubbles
+   Messages (coach) — ink-bordered paper bubbles
    ------------------------------------------------------------------------- */
 .msg-body {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)),
-    rgba(10, 13, 20, 0.7);
+  background: var(--panel-hi);
+  border: 1px solid var(--line-2);
   transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
 }
 .msg--assistant:hover .msg-body {
-  border-color: rgba(var(--accent-rgb), 0.22);
+  border-color: var(--line-accent);
 }
 .msg--user .msg-body {
-  background:
-    linear-gradient(180deg, rgba(var(--accent-rgb), 0.2), rgba(var(--accent-rgb), 0.08)),
-    rgba(var(--accent-rgb), 0.06);
-  box-shadow: 0 10px 30px -18px rgba(var(--accent-rgb), 0.7);
+  background: rgba(var(--accent-rgb), 0.05);
+  border-color: var(--line-accent);
 }
 .msg-avatar {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line-2);
 }
 .msg--assistant .msg-avatar {
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.3),
-    0 0 18px -6px rgba(var(--accent-rgb), 0.7);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* --------------------------------------------------------------------------
-   Composer — focus glow
+   Composer — focus ring
    ------------------------------------------------------------------------- */
 .composer-box:focus-within {
-  border-color: rgba(var(--accent-rgb), 0.6);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14),
-    0 0 30px -18px rgba(var(--accent-rgb), 0.9);
+  border-color: var(--accent);
+  box-shadow: var(--focus);
 }
 
 /* --------------------------------------------------------------------------
    Report hero, frame cards, drill cards
    ------------------------------------------------------------------------- */
 .report-hero {
-  clip-path: var(--cut);
-  border-radius: 0;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
-    0 30px 64px -38px rgba(0, 0, 0, 1), 0 0 60px -38px rgba(var(--accent-rgb), 0.5);
+  border: 1.5px solid var(--text);
+  border-radius: var(--r-md);
+  background: var(--panel-hi);
+  box-shadow: 0 1px 0 rgba(22, 34, 56, 0.04), 0 12px 30px -18px rgba(22, 34, 56, 0.4);
+}
+.report-hero::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 12px;
+  height: 12px;
+  border-top: 1.5px solid var(--accent);
+  border-left: 1.5px solid var(--accent);
+  pointer-events: none;
+  z-index: 2;
+}
+.report-hero::after {
+  content: "";
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  width: 12px;
+  height: 12px;
+  border-bottom: 1.5px solid var(--accent);
+  border-right: 1.5px solid var(--accent);
+  pointer-events: none;
+  z-index: 2;
 }
 .report-score .big {
-  background: linear-gradient(180deg, #fff, var(--accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--text);
 }
+
 .frame-card {
   transition: border-color 180ms var(--ease), transform 180ms var(--ease-out),
     box-shadow 180ms var(--ease);
 }
 .frame-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 40px -24px rgba(var(--accent-rgb), 0.8);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -12px rgba(22, 34, 56, 0.4);
 }
 .frame-card.is-selected {
-  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.42),
-    0 0 36px -16px rgba(var(--accent-rgb), 0.9);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
+
 .drill-card {
   transition: border-color 180ms var(--ease), transform 180ms var(--ease-out),
     box-shadow 180ms var(--ease), background 180ms var(--ease);
 }
 .drill-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--accent-rgb), 0.32);
-  box-shadow: 0 22px 44px -26px rgba(var(--accent-rgb), 0.8);
+  transform: translateY(-1px);
+  border-color: var(--line-accent);
+  box-shadow: 0 10px 24px -14px rgba(var(--accent-rgb), 0.4);
 }
 
 /* --------------------------------------------------------------------------
-   Studio canvas & player — clipped HUD frame
+   Studio canvas & player — ink-framed viewports (dark, like a screen on
+   the spec sheet). Media surfaces stay dark; chrome around them is light.
    ------------------------------------------------------------------------- */
+.studio-canvas,
+.studio-canvas-wrap,
+.player-shell,
+.player-shell video,
+.aim-arena {
+  border: 1.5px solid var(--text);
+  border-radius: var(--r-md);
+  background: #0a0d13;
+  box-shadow: 0 12px 30px -18px rgba(22, 34, 56, 0.4);
+}
 .studio-canvas {
   border-radius: var(--r-md);
-  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.24),
-    0 30px 64px -34px rgba(0, 0, 0, 1), 0 0 60px -30px rgba(var(--accent-rgb), 0.55);
-}
-.player-shell {
-  clip-path: var(--cut);
-  border-radius: 0;
-  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.18),
-    0 30px 64px -34px rgba(0, 0, 0, 1), 0 0 50px -30px rgba(var(--accent-rgb), 0.45);
 }
 
 /* --------------------------------------------------------------------------
-   Timer — clipped ring glow
+   Chrome overrides — convert all UI chrome from dark to light paper.
+   Media viewports stay dark above; everything else reads as ink on paper.
+   ------------------------------------------------------------------------- */
+.composer {
+  background: var(--panel-hi);
+}
+.composer-box {
+  border-radius: var(--r-sm);
+  background: var(--panel-hi);
+}
+.slash-menu {
+  border-radius: var(--r-sm);
+  background: var(--panel-hi);
+  box-shadow: 0 16px 40px -20px rgba(22, 34, 56, 0.4);
+}
+.player-bar {
+  background: var(--panel-hi);
+}
+.trim {
+  border-radius: var(--r-sm);
+  background: var(--panel-hi);
+}
+.matrix-detail {
+  background: var(--panel-hi);
+}
+.timer-card {
+  border: 1.5px solid var(--text);
+  border-radius: var(--r-md);
+  background: var(--panel-hi);
+  box-shadow: 0 1px 0 rgba(22, 34, 56, 0.04), 0 12px 30px -18px rgba(22, 34, 56, 0.4);
+}
+.timer-ring::before {
+  background: var(--panel-hi);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.compare-grid > div {
+  background: var(--panel-hi);
+}
+.code-block {
+  background: var(--panel-hi);
+  color: var(--text);
+  border-radius: var(--r-sm);
+}
+.diag-log {
+  background: var(--panel-hi);
+  color: var(--text-2);
+  border-radius: var(--r-sm);
+}
+.lightbox {
+  background: rgba(22, 34, 56, 0.55);
+}
+.lightbox img {
+  background: #0a0d13;
+  border: 1.5px solid var(--text);
+  border-radius: var(--r-sm);
+}
+.aim-hud {
+  background: linear-gradient(180deg, rgba(22, 34, 56, 0.04), transparent);
+}
+.aim-overlay {
+  background: rgba(22, 34, 56, 0.35);
+}
+.aim-modal {
+  border: 1.5px solid var(--text);
+  border-radius: var(--r-md);
+  background: var(--panel-hi);
+  box-shadow: 0 24px 60px -24px rgba(22, 34, 56, 0.5);
+}
+.aim-swatch,
+.aim-swatches .aim-swatch {
+  border: 2px solid var(--line-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.studio-loading {
+  background: var(--panel-hi);
+}
+.studio-beat-thumb {
+  background: var(--panel-hi);
+  border: 1px solid var(--line-2);
+}
+.studio-saved-line.is-warn {
+  background: rgba(var(--warn-rgb), 0.08);
+}
+.ring::before {
+  background: var(--panel-hi);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+/* Light-text fixes on now-light surfaces */
+.frame-x:hover {
+  color: var(--text);
+}
+.aim-start-icon {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 8px rgba(var(--accent-rgb), 0.08);
+}
+
+/* --------------------------------------------------------------------------
+   Timer — ink-framed spec panel
    ------------------------------------------------------------------------- */
 .timer-card {
-  clip-path: var(--cut);
-  border-radius: 0;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
-    0 50px 110px -30px rgba(0, 0, 0, 1), 0 0 60px -34px rgba(var(--accent-rgb), 0.55);
+  border: 1.5px solid var(--text);
+  border-radius: var(--r-md);
+  background: var(--panel-hi);
+  box-shadow: 0 1px 0 rgba(22, 34, 56, 0.04), 0 12px 30px -18px rgba(22, 34, 56, 0.4);
+}
+.timer-card::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 12px;
+  height: 12px;
+  border-top: 1.5px solid var(--accent);
+  border-left: 1.5px solid var(--accent);
+  pointer-events: none;
+  z-index: 2;
+}
+.timer-card::after {
+  content: "";
+  position: absolute;
+  bottom: 7px;
+  right: 7px;
+  width: 12px;
+  height: 12px;
+  border-bottom: 1.5px solid var(--accent);
+  border-right: 1.5px solid var(--accent);
+  pointer-events: none;
+  z-index: 2;
 }
 .timer-ring {
-  box-shadow: 0 0 40px -12px rgba(var(--accent-rgb), 0.9);
+  box-shadow: inset 0 0 0 1px var(--line-2);
 }
 
 /* --------------------------------------------------------------------------
-   Boot splash — angular pulse
+   Boot splash — ink square pulse
    ------------------------------------------------------------------------- */
 .boot-mark {
-  clip-path: var(--cut-sm);
-  box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.45),
-    0 18px 40px -16px rgba(var(--accent-rgb), 0.9);
+  border: 2px solid var(--text);
 }
 @keyframes boot-pulse {
   0%,
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.4),
-      0 18px 40px -16px rgba(var(--accent-rgb), 0.9);
+    border-color: var(--text);
   }
   50% {
-    transform: scale(1.07);
-    box-shadow: 0 0 0 18px rgba(var(--accent-rgb), 0),
-      0 24px 50px -16px rgba(var(--accent-rgb), 1);
+    transform: scale(1.06);
+    border-color: var(--accent);
   }
 }
 
 /* --------------------------------------------------------------------------
-   View entrance — springy
+   View entrance
    ------------------------------------------------------------------------- */
 .view {
   animation: elev-view-in 420ms var(--ease-out) both;
@@ -304,7 +392,7 @@
 @keyframes elev-view-in {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.995);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -313,7 +401,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   HUD utility — mono labels get a technical edge
+   HUD utility — mono labels
    ------------------------------------------------------------------------- */
 .eyebrow,
 .label,
@@ -321,6 +409,40 @@
 .tag,
 .pill {
   letter-spacing: 0.12em;
+}
+
+
+/* --------------------------------------------------------------------------
+   Polish-layer overrides — polish.css loads after base/components and
+   still sets dark gradients on a few surfaces; force them to paper.
+   ------------------------------------------------------------------------- */
+.nav-tip {
+  background: var(--panel-hi);
+  box-shadow: 0 18px 34px -20px rgba(22, 34, 56, 0.4);
+}
+.topbar {
+  background: var(--panel-hi);
+  border-bottom-color: var(--line-2);
+}
+.card {
+  box-shadow: 0 1px 0 rgba(22, 34, 56, 0.04);
+}
+.btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+.btn.primary:hover {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--panel-hi);
+}
+.quick-tile:hover {
+  background: rgba(var(--accent-rgb), 0.06);
+}
+.rail-brand {
+  box-shadow: none;
 }
 
 /* --------------------------------------------------------------------------
