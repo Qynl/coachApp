@@ -11,35 +11,8 @@
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.055) inset, 0 30px 70px -44px rgba(0, 0, 0, 1);
 }
 
-/* Ambient ---------------------------------------------------------------- */
-body::before {
-  background:
-    radial-gradient(1100px 700px at 8% -18%, rgba(var(--accent-rgb), 0.22), transparent 62%),
-    radial-gradient(900px 560px at 102% -2%, rgba(88, 120, 255, 0.16), transparent 62%),
-    radial-gradient(980px 620px at 52% 118%, rgba(var(--accent-2-rgb), 0.11), transparent 64%),
-    linear-gradient(180deg, #080a11 0%, #06070c 58%, #040509 100%);
-  animation: fa-aurora 38s ease-in-out infinite alternate;
-}
-
-@keyframes fa-aurora {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(-1.2%, 1.6%, 0) scale(1.06);
-  }
-}
-
-body::after {
-  opacity: 0.55;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E"),
-    linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
-  background-size: 160px 160px, 46px 46px, 46px 46px;
-  mask-image: radial-gradient(130% 105% at 50% -6%, rgba(0, 0, 0, 0.9), transparent 82%);
-  -webkit-mask-image: radial-gradient(130% 105% at 50% -6%, rgba(0, 0, 0, 0.9), transparent 82%);
-}
+/* Ambient — provided by base.css (tactical ops grid + scanline).
+   This file previously animated an aurora here; superseded by the full remake. */
 
 /* Shell ------------------------------------------------------------------ */
 .rail {

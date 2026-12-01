@@ -1,81 +1,99 @@
 /* ============================================================================
    Frame Advantage — design tokens
-   A tactical HUD: near-black glass, hairline borders, one loud accent.
+   TACTICAL OPS CONSOLE.
+   A command-center aesthetic for an FPS coaching lab: angular clipped
+   corners, corner-bracket HUD motifs, monospace-forward technical labels,
+   and a disciplined signal accent. Depth comes from layered edges and
+   restrained glow — never generic aurora washes.
    ========================================================================== */
 
 :root {
   color-scheme: dark;
 
-  /* Surfaces */
-  --bg: #06070b;
-  --bg-2: #080a10;
-  --panel: rgba(16, 19, 27, 0.72);
-  --panel-solid: #0f121a;
-  --panel-hi: #141826;
-  --panel-inset: rgba(255, 255, 255, 0.022);
-  --line: rgba(255, 255, 255, 0.075);
-  --line-2: rgba(255, 255, 255, 0.13);
-  --line-3: rgba(255, 255, 255, 0.2);
+  /* Base — deep, near-black with a faint steel tint */
+  --bg: #05060a;
+  --bg-2: #070910;
+  --panel: rgba(14, 17, 24, 0.78);
+  --panel-solid: #0c0f17;
+  --panel-hi: #11141d;
+  --panel-inset: rgba(255, 255, 255, 0.02);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-2: rgba(255, 255, 255, 0.14);
+  --line-3: rgba(255, 255, 255, 0.22);
+  --line-accent: rgba(var(--accent-rgb), 0.28);
 
-  /* Ink */
-  --text: #eef1f8;
-  --text-2: #a6aec2;
-  --text-3: #6d768c;
-  --text-4: #4e5668;
+  /* Ink — warm off-white, not pure white */
+  --text: #eef0f5;
+  --text-2: #a7aec2;
+  --text-3: #6c7488;
+  --text-4: #48505f;
 
-  /* Accent (swapped per game) */
-  --accent: #ff3d63;
-  --accent-rgb: 255, 61, 99;
-  --accent-2: #ff8a3d;
-  --accent-2-rgb: 255, 138, 61;
-  --accent-ink: #1a0409;
+  /* Signal accent (default: Rivals crimson) */
+  --accent: #ff3b5c;
+  --accent-rgb: 255, 59, 92;
+  --accent-2: #ffb347;
+  --accent-2-rgb: 255, 179, 71;
+  --accent-ink: #1a0309;
+  --accent-soft: rgba(var(--accent-rgb), 0.12);
+
+  /* Steel counterpoint — used sparingly for data/info */
+  --steel: #4fd2ff;
+  --steel-rgb: 79, 210, 255;
 
   /* Status */
-  --good: #3ee5a4;
-  --good-rgb: 62, 229, 164;
+  --good: #3ee58a;
+  --good-rgb: 62, 229, 138;
   --warn: #ffc24d;
   --warn-rgb: 255, 194, 77;
-  --bad: #ff5f70;
-  --bad-rgb: 255, 95, 112;
+  --bad: #ff5470;
+  --bad-rgb: 255, 84, 112;
 
-  /* Geometry */
-  --r-xs: 7px;
-  --r-sm: 10px;
-  --r-md: 14px;
-  --r-lg: 18px;
-  --r-xl: 24px;
-  --rail: 78px;
-  --topbar: 66px;
+  /* Geometry — sharper, technical. Corner radius kept small. */
+  --r-xs: 5px;
+  --r-sm: 7px;
+  --r-md: 10px;
+  --r-lg: 13px;
+  --r-xl: 18px;
+  --rail: 72px;
+  --topbar: 62px;
+
+  /* Signature: angular clip for hero / canvas / modals.
+     Cuts the top-left and bottom-right corners (beveled ops frame). */
+  --cut: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  --cut-sm: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
 
   /* Type */
-  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, "Noto Sans", sans-serif;
-  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* Motion */
+  /* Motion — confident, weighted */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --snap: cubic-bezier(0.34, 1.4, 0.64, 1);
   --fast: 120ms;
   --base: 200ms;
 
-  /* Effects */
-  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 24px -18px rgba(0, 0, 0, 0.9);
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.045) inset, 0 26px 60px -30px rgba(0, 0, 0, 0.95);
-  --glow: 0 0 0 1px rgba(var(--accent-rgb), 0.22), 0 18px 50px -22px rgba(var(--accent-rgb), 0.5);
-  --focus: 0 0 0 2px rgba(var(--accent-rgb), 0.75);
+  /* Effects — layered edges + restrained glow */
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 10px 24px -18px rgba(0, 0, 0, 0.9);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 0 rgba(0, 0, 0, 0.5) inset,
+    0 30px 64px -36px rgba(0, 0, 0, 1);
+  --glow: 0 0 0 1px rgba(var(--accent-rgb), 0.22), 0 18px 48px -24px rgba(var(--accent-rgb), 0.5);
+  --focus: 0 0 0 2px rgba(var(--accent-rgb), 0.7);
 
-  /* Density (toggled) */
+  /* Density */
   --gap: 18px;
   --pad: 18px;
   --fs: 14px;
 }
 
+/* Per-game signal accents */
 [data-game="minecraft"] {
   --accent: #35e08c;
   --accent-rgb: 53, 224, 140;
   --accent-2: #5ad1ff;
   --accent-2-rgb: 90, 209, 255;
   --accent-ink: #03130c;
+  --accent-soft: rgba(var(--accent-rgb), 0.12);
 }
 
 [data-density="compact"] {

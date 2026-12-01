@@ -716,6 +716,60 @@ export class Presenter {
     return this.plan?.coach || { name: "Coach", role: "coach", color: ACCENT, initials: "FA" };
   }
 
+  // The coach host badge — a floating avatar disc with the presenter's
+  // initials, name and role. Pulsing rings while narration is playing so the
+  // film always reads as a presenter, not a bare caption overlay.
+  _drawCoachBadge(ctx, width, height, elapsed, talking) {
+    const coach = this._coach();
+    const cx = width - 152;
+    const cy = height - 168;
+    const r = 46;
+    ctx.save();
+    const lift = talking ? 1 + Math.abs(Math.sin(elapsed * 9)) * 0.03 : 1;
+    // backing plate
+    ctx.fillStyle = "rgba(5,7,12,0.72)";
+    roundRect(ctx, cx - r - 14, cy - r - 14, (r + 14) * 2, (r + 14) * 2, 18);
+    ctx.fill();
+    // talking pulse rings
+    if (talking) {
+      for (let i = 0; i < 3; i += 1) {
+        const phase = (elapsed * 1.6 + i * 0.33) % 1;
+        const ringR = r + 6 + phase * 34;
+        ctx.globalAlpha = (1 - phase) * 0.45;
+        ctx.strokeStyle = coach.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR * lift, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    // avatar disc
+    const grad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    grad.addColorStop(0, coach.color);
+    grad.addColorStop(1, ACCENT_2);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * lift, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(10,8,14,0.85)";
+    ctx.font = `800 ${Math.round(r * 0.62)}px ${FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(coach.initials || "FA", cx, cy + 1);
+    // name + role
+    ctx.fillStyle = INK;
+    ctx.font = `700 16px ${FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(coach.name, cx, cy - r - 28);
+    ctx.fillStyle = MUTED;
+    ctx.font = `600 11px ${FONT}`;
+    ctx.letterSpacing = "1.5px";
+    ctx.fillText(String(coach.role || "coach").toUpperCase(), cx, cy - r - 12);
+    ctx.restore();
+  }
+
   // A full-screen chapter title card that wipes in at the start of each beat,
   // framing the clip as a chapter in a coach presentation rather than a raw clip.
   _drawChapterCard(ctx, scene, elapsed, width, height, progress) {
@@ -1058,6 +1112,17 @@ export class Presenter {
     }
     ctx.restore();
 
+    // The coach host badge is drawn on every scene so the film always reads as
+    // a presenter talking to the viewer, not a bare caption overlay. It pulses
+    // while narration is actually playing.
+    const talking =
+      this.options.narration &&
+      (this.voiceMode === "system" || this.voiceMode === "browser") &&
+      scene.audio;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    this._drawCoachBadge(ctx, width, height, elapsed, Boolean(talking));
+    ctx.restore();
   }
 
   drawAt(sceneIndex, elapsed) {
