@@ -1,8 +1,9 @@
 import { api } from "../core/api.js";
 import { average, fmtDuration, fmtScore, greeting, h, icon, relTime } from "../core/dom.js";
 import { navigate } from "../core/nav.js";
-import { on, set, state } from "../core/store.js";
+import { on, removeInsight, set, state } from "../core/store.js";
 import { toast } from "../core/toast.js";
+import { renderMarkdown } from "../core/markdown.js";
 import { gameOf, gameBrief } from "../features/knowledge.js";
 import { dailyCircuit, modeById } from "../data/aim.js";
 import { personaById } from "../data/personas.js";
@@ -555,11 +556,57 @@ export async function mount(root) {
       ),
     });
 
+    const insights = (state.insights || []).filter((entry) => !entry.game || entry.game === state.game);
+    const insightsCard = card({
+      title: "Coach insights",
+      sub: insights.length ? `${insights.length} saved · kept on this machine` : "Pin an answer to keep it",
+      iconName: "star",
+      body: insights.length
+        ? h(
+            "div",
+            { class: "insight-list" },
+            ...insights.slice(0, 5).map((entry) =>
+              h(
+                "div",
+                { class: "insight-item" },
+                h(
+                  "div",
+                  { class: "insight-text" },
+                  h("div", { class: "md", html: renderMarkdown(entry.text) }),
+                  entry.label
+                    ? h("div", { class: "insight-label" }, entry.label)
+                    : null,
+                ),
+                h(
+                  "button",
+                  {
+                    class: "btn-icon",
+                    type: "button",
+                    title: "Remove insight",
+                    "aria-label": "Remove insight",
+                    onclick: () => {
+                      removeInsight(entry.id);
+                      toast("Insight removed.", { kind: "info", timeout: 1800 });
+                    },
+                  },
+                  icon("trash", 13),
+                ),
+              ),
+            ),
+          )
+        : emptyState({
+            iconName: "star",
+            title: "No insights yet",
+            text: "In any coach answer, press Save insight to pin the advice you want to keep. It lives in this browser, not the database.",
+            compact: true,
+          }),
+    });
+
     view.append(
       h(
         "div",
         { class: "split-main", style: "margin-top:var(--gap)" },
-        h("div", { class: "stack" }, movesCard, recentCard),
+        h("div", { class: "stack" }, movesCard, insightsCard, recentCard),
         h("div", { class: "stack" }, aimCard, modelCard, trendsCard),
       ),
     );
@@ -628,6 +675,7 @@ export async function mount(root) {
     on("progress", () => render()),
     on("game", () => render()),
     on("sessions", () => render()),
+    on("insights", () => render()),
   );
 
   render();

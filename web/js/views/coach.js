@@ -3,11 +3,11 @@ import { clear, copyText, debounce, download, h, icon, relTime } from "../core/d
 import { renderMarkdown } from "../core/markdown.js";
 import { confirmDialog, openModal } from "../core/modal.js";
 import { navigate } from "../core/nav.js";
-import { emit, on, set, setGame, setPersona, state } from "../core/store.js";
+import { addInsight, emit, on, removeInsight, set, setGame, setPersona, state } from "../core/store.js";
 import { toast } from "../core/toast.js";
 import { PERSONAS, personaById } from "../data/personas.js";
 import { gameOf } from "../features/knowledge.js";
-import { buildSystemPrompt, quickPrompts, slashCommands } from "../features/prompts.js";
+import { buildSystemPrompt, quickPrompts, slashCommands, suggestFollowUps } from "../features/prompts.js";
 import { friendlyModelError } from "../features/ollama.js";
 import { card, emptyState, tag } from "../ui/kit.js";
 
@@ -493,6 +493,18 @@ export async function mount(root, options = {}) {
           "button",
           {
             type: "button",
+            title: "Save this answer as an insight",
+            onclick: () => saveInsight(message.content, session.game, message.model),
+          },
+          icon("star", 12),
+          "Save insight",
+        ),
+      );
+      actions.append(
+        h(
+          "button",
+          {
+            type: "button",
             title: "Regenerate this answer",
             onclick: () => regenerate(),
           },
@@ -647,6 +659,7 @@ export async function mount(root, options = {}) {
       h("span", { class: "spin" }),
       h("span", null, "thinking…"),
     );
+    const followUpsHost = h("div", { class: "follow-ups-host" });
     const body = h("div", { class: "msg-body", style: `border-color:${persona.color}22` }, contentEl, caret);
     const main = h(
       "div",
@@ -660,11 +673,16 @@ export async function mount(root, options = {}) {
       ),
       body,
       note,
+      followUpsHost,
     );
     wrapper.append(avatar, main);
     if (chatScroll.querySelector(".chat-empty")) chatScroll.textContent = "";
     chatScroll.append(wrapper);
     scrollToBottom(true);
+
+    const question = session.messages
+      .filter((message) => message.role === "user")
+      .slice(-1)[0]?.content || "";
 
     const paint = () => {
       if (renderQueued) return;
@@ -717,7 +735,7 @@ export async function mount(root, options = {}) {
           },
         },
       );
-      finishAssistant({ text, model, started, doneMeta, stopped: false, error: "" , wrapper, body, caret, note});
+      finishAssistant({ text, model, started, doneMeta, stopped: false, error: "", wrapper, body, caret, note, followUpsHost, question });
     } catch (error) {
       if (error.name === "AbortError" || stoppedByUser) {
         finishAssistant({
@@ -731,6 +749,8 @@ export async function mount(root, options = {}) {
           body,
           caret,
           note,
+          followUpsHost,
+          question,
         });
       } else {
         caret.remove();
@@ -770,7 +790,7 @@ export async function mount(root, options = {}) {
     }
   }
 
-  async function finishAssistant({ text, model, started, doneMeta, stopped, error, wrapper, body, caret, note }) {
+  async function finishAssistant({ text, model, started, doneMeta, stopped, error, wrapper, body, caret, note, followUpsHost, question }) {
     caret.remove();
     note.remove();
     if (!text.trim()) {
@@ -821,6 +841,8 @@ export async function mount(root, options = {}) {
     );
     wrapper.querySelector(".msg-main").append(actions);
 
+    renderFollowUps(question, text, followUpsHost);
+
     try {
       if (session.id) {
         const saved = await api.addMessage(session.id, { role: "assistant", content: text, model, meta });
@@ -870,6 +892,49 @@ export async function mount(root, options = {}) {
     if (!controller) return;
     stoppedByUser = true;
     controller.abort();
+  }
+
+  function saveInsight(content, game, model) {
+    const text = String(content || "").trim();
+    if (!text) {
+      toast("Nothing to save.", { kind: "warn" });
+      return;
+    }
+    const entry = addInsight({
+      text,
+      game,
+      persona: session.persona || state.persona,
+      label: sessionTitle(session.messages.find((m) => m.role === "user")?.content || "Insight"),
+    });
+    if (entry) toast("Saved to your insights.", { kind: "good" });
+  }
+
+  function renderFollowUps(question, answer, host) {
+    clear(host);
+    const items = suggestFollowUps(question, answer, session.game);
+    if (!items.length) return;
+    host.append(
+      h(
+        "div",
+        { class: "follow-ups" },
+        h("span", { class: "follow-ups-label" }, icon("sparkles", 11), "Try next"),
+        h(
+          "div",
+          { class: "follow-ups-chips" },
+          ...items.map((prompt) =>
+            h(
+              "button",
+              {
+                class: "chip",
+                type: "button",
+                onclick: () => sendMessage(prompt),
+              },
+              prompt,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   function updateComposerState() {
@@ -1190,7 +1255,43 @@ export async function mount(root, options = {}) {
       ),
     });
 
-    contextPanel.append(gameCard, personaCard, sessionCard, shortcutsCard);
+    const gameInsights = (state.insights || []).filter(
+      (entry) => !entry.game || entry.game === session.game,
+    );
+    const insightsCard = card({
+      title: "Insights",
+      sub: gameInsights.length ? `${gameInsights.length} pinned` : "Pin an answer to keep",
+      iconName: "star",
+      body: gameInsights.length
+        ? h(
+            "div",
+            { class: "insight-list" },
+            ...gameInsights.slice(0, 4).map((entry) =>
+              h(
+                "div",
+                { class: "insight-item" },
+                h("div", { class: "insight-text" }, h("div", { class: "md", html: renderMarkdown(entry.text) })),
+                h(
+                  "button",
+                  {
+                    class: "btn-icon",
+                    type: "button",
+                    title: "Remove insight",
+                    "aria-label": "Remove insight",
+                    onclick: () => {
+                      removeInsight(entry.id);
+                      toast("Insight removed.", { kind: "info", timeout: 1800 });
+                    },
+                  },
+                  icon("trash", 13),
+                ),
+              ),
+            ),
+          )
+        : h("p", { class: "hint" }, "Press Save insight on any coach answer to pin it here and on the deck."),
+    });
+
+    contextPanel.append(gameCard, personaCard, sessionCard, insightsCard, shortcutsCard);
   }
 
   function metaRow(label, value) {
@@ -1288,6 +1389,7 @@ export async function mount(root, options = {}) {
 
   cleanups.push(on("models", () => { updateHeader(); renderContext(); }));
   cleanups.push(on("settings", () => { updateHeader(); renderContext(); }));
+  cleanups.push(on("insights", () => renderContext()));
   cleanups.push(on("meta", () => renderContext()));
   cleanups.push(
     on("game", (game) => {

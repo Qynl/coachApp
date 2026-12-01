@@ -25,6 +25,7 @@ export const state = {
   streaming: false,
   activeSessionId: "",
   pendingPrompt: "",
+  insights: readInsights(),
   preferences: readPreferences(),
 };
 
@@ -55,6 +56,18 @@ function readPreferences() {
     /* ignore */
   }
   return prefs;
+}
+
+function readInsights() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("fa.insights") || "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((entry) => entry && typeof entry === "object" && entry.text)
+      .slice(0, 60);
+  } catch (error) {
+    return [];
+  }
 }
 
 export function on(event, handler) {
@@ -153,6 +166,50 @@ export function rememberView(view) {
   } catch (error) {
     /* ignore */
   }
+}
+
+export function addInsight({ text, game, persona, label = "", createdAt = "" }) {
+  const clean = String(text || "").trim();
+  if (!clean) return null;
+  const entry = {
+    id: `ins_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+    text: clean.slice(0, 4000),
+    game: game === "minecraft" ? "minecraft" : "rivals",
+    persona: persona || state.persona,
+    label: String(label || "").slice(0, 90),
+    createdAt: createdAt || new Date().toISOString(),
+  };
+  const next = [entry, ...state.insights].slice(0, 60);
+  state.insights = next;
+  try {
+    localStorage.setItem("fa.insights", JSON.stringify(next));
+  } catch (error) {
+    /* storage may be full */
+  }
+  emit("insights", next);
+  return entry;
+}
+
+export function removeInsight(id) {
+  const next = state.insights.filter((entry) => entry.id !== id);
+  if (next.length === state.insights.length) return;
+  state.insights = next;
+  try {
+    localStorage.setItem("fa.insights", JSON.stringify(next));
+  } catch (error) {
+    /* ignore */
+  }
+  emit("insights", next);
+}
+
+export function clearInsights() {
+  state.insights = [];
+  try {
+    localStorage.removeItem("fa.insights");
+  } catch (error) {
+    /* ignore */
+  }
+  emit("insights", []);
 }
 
 export function currentModel() {

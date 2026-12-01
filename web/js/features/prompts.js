@@ -197,6 +197,74 @@ export function slashCommands(gameId) {
   ];
 }
 
+/**
+ * Contextual follow-up questions surfaced after a coach reply. Derives a short
+ * list from what the user asked and what the coach answered, so the next step
+ * is always one click away rather than re-typing.
+ */
+export function suggestFollowUps(question, answer, gameId = "rivals") {
+  const q = String(question || "").toLowerCase();
+  const a = String(answer || "").toLowerCase();
+  const text = `${q} ${a}`;
+
+  const out = [];
+  const push = (items) => {
+    for (const item of items) {
+      if (!out.includes(item)) out.push(item);
+    }
+  };
+
+  if (/(loadout|load out|weapon|gun|build|kit)/.test(text)) {
+    push([
+      "Give me a drill to test this build.",
+      "What is the biggest weakness of this loadout?",
+    ]);
+  }
+  if (/(drill|practice|warm.?up|routine|exercise)/.test(text)) {
+    push([
+      "How do I progress this drill when it gets easy?",
+      "What mistake should I watch for?",
+    ]);
+  }
+  if (/(counter|matchup|versus|vs|beat)/.test(text)) {
+    push([
+      "What window do I punish this at?",
+      "Give me a drill to practice this counter.",
+    ]);
+  }
+  if (/(plan|schedule|routine|program)/.test(text)) {
+    push([
+      "What is my pass standard for each day?",
+      "How do I know if this plan is working?",
+    ]);
+  }
+  if (/(aim|crosshair|flick|track|precision|sensitivity|edpi)/.test(text)) {
+    push([
+      "How do I set my sensitivity for this?",
+      "What drill measures this best?",
+    ]);
+  }
+  if (/(mistake|error|lose|losing|tilt|feel bad)/.test(text)) {
+    push([
+      "Give me a reset protocol for this.",
+      "What is the one change that fixes this?",
+    ]);
+  }
+  if (/(review|feedback|analy|clip|vod)/.test(text)) {
+    push([
+      "Turn this into a next-session checklist.",
+      "What drill fixes the top issue?",
+    ]);
+  }
+
+  const defaults =
+    gameId === "minecraft"
+      ? ["Build me a kit for this.", "Give me a drill for this."]
+      : ["Build me a loadout for this.", "Give me a drill for this."];
+  push(defaults);
+  return out.slice(0, 3);
+}
+
 export function buildCoachReportPrompt(analysis) {
   const report = analysis.report || {};
   const mistakes = (report.mistakes || [])
