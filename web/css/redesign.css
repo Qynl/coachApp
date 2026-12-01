@@ -1,21 +1,33 @@
 /* ============================================================================
    Frame Advantage — full visual remake
    TACTICAL OPS CONSOLE. Loaded last.
-   Angular clipped corners, corner-bracket HUD motifs, monospace-forward
-   technical detailing, disciplined signal accent, depth through layered
-   edges + restrained glow. This is the entire look, rebuilt.
+   This layer handles the view-level / hero / shell surfaces that live in
+   views.css, studio.css and aim.css, applying the tactical ops identity:
+   angular clipped corners, corner-bracket HUD motifs, monospace-forward
+   technical detailing, disciplined signal accent, depth from layered edges
+   + restrained glow. Component-level styling is owned by components.css;
+   this file only adds the ops-console treatment to view surfaces and
+   ensures no glass blur remains anywhere.
    ========================================================================== */
 
-:root {
-  --elev-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --elev-snap: cubic-bezier(0.34, 1.4, 0.64, 1);
+/* Kill any residual glass — tactical ops uses solid layered panels.
+   The wildcard has specificity 0, so class-level rules in the other files
+   still win; override each explicitly. */
+*,
+.trim-shade,
+.timer-backdrop,
+.aim-overlay,
+.studio-loading,
+.modal-backdrop {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* --------------------------------------------------------------------------
-   1. Shell — angular rail edge, steel-tinted topbar
-   -------------------------------------------------------------------------- */
+   Shell
+   ------------------------------------------------------------------------- */
 .rail {
-  background: linear-gradient(180deg, rgba(13, 16, 24, 0.94), rgba(6, 8, 13, 0.97));
+  background: linear-gradient(180deg, rgba(13, 16, 24, 0.96), rgba(6, 8, 13, 0.99));
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04),
     -22px 0 56px -28px rgba(var(--accent-rgb), 0.45);
 }
@@ -25,8 +37,8 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -8px 18px -10px rgba(0, 0, 0, 0.5);
 }
 .nav-btn {
-  transition: color var(--fast) var(--elev-ease), background var(--fast) var(--elev-ease),
-    transform var(--fast) var(--elev-snap), box-shadow var(--fast) var(--elev-ease);
+  transition: color var(--fast) var(--ease), background var(--fast) var(--ease),
+    transform var(--fast) var(--ease-out), box-shadow var(--fast) var(--ease);
 }
 .nav-btn:hover {
   transform: translateX(2px);
@@ -38,9 +50,8 @@
 .nav-btn.is-active::before {
   box-shadow: 0 0 16px rgba(var(--accent-rgb), 1);
 }
-
 .topbar {
-  background: linear-gradient(180deg, rgba(10, 13, 20, 0.9), rgba(9, 11, 17, 0.55));
+  background: linear-gradient(180deg, rgba(10, 13, 20, 0.94), rgba(9, 11, 17, 0.7));
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 26px 46px -40px rgba(0, 0, 0, 1);
 }
 .crumb-title {
@@ -51,136 +62,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   2. Cards — tactical panel with a signal left-edge + corner brackets
-   -------------------------------------------------------------------------- */
-.card {
-  position: relative;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012) 30%, rgba(255, 255, 255, 0.004)),
-    linear-gradient(90deg, rgba(var(--accent-rgb), 0.05), transparent 22%),
-    rgba(12, 15, 23, 0.76);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 1px 0 rgba(0, 0, 0, 0.5) inset,
-    0 30px 64px -38px rgba(0, 0, 0, 1);
-  transition: border-color 200ms var(--elev-ease), box-shadow 200ms var(--elev-ease),
-    transform 200ms var(--elev-ease);
-}
-.card.is-interactive {
-  cursor: pointer;
-}
-.card.is-interactive:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--accent-rgb), 0.32);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset,
-    0 30px 64px -38px rgba(0, 0, 0, 1), 0 0 48px -28px rgba(var(--accent-rgb), 0.8);
-}
-/* Corner-bracket HUD motif on cards */
-.card::before,
-.card.is-interactive::before {
-  content: "";
-  position: absolute;
-  top: 9px;
-  left: 9px;
-  width: 12px;
-  height: 12px;
-  border-top: 1.5px solid rgba(var(--accent-rgb), 0.5);
-  border-left: 1.5px solid rgba(var(--accent-rgb), 0.5);
-  opacity: 0;
-  transition: opacity 200ms var(--elev-ease);
-  pointer-events: none;
-  z-index: 2;
-}
-.card::after,
-.card.is-interactive::after {
-  content: "";
-  position: absolute;
-  bottom: 9px;
-  right: 9px;
-  width: 12px;
-  height: 12px;
-  border-bottom: 1.5px solid rgba(var(--accent-rgb), 0.5);
-  border-right: 1.5px solid rgba(var(--accent-rgb), 0.5);
-  opacity: 0;
-  transition: opacity 200ms var(--elev-ease);
-  pointer-events: none;
-  z-index: 2;
-}
-.card.is-interactive:hover::before,
-.card.is-interactive:hover::after {
-  opacity: 1;
-}
-.card.accent {
-  border-color: rgba(var(--accent-rgb), 0.34);
-  background:
-    radial-gradient(120% 130% at 0% 0%, rgba(var(--accent-rgb), 0.18), transparent 56%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 40%),
-    rgba(12, 15, 23, 0.8);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset,
-    0 30px 64px -38px rgba(0, 0, 0, 1), 0 0 50px -32px rgba(var(--accent-rgb), 0.55);
-}
-.card-head {
-  border-bottom-color: rgba(255, 255, 255, 0.06);
-}
-.card-title {
-  letter-spacing: -0.012em;
-}
-
-/* --------------------------------------------------------------------------
-   3. Buttons — angular, shimmer, signal glow
-   -------------------------------------------------------------------------- */
-.btn {
-  border-radius: 9px;
-  transition: background var(--fast) var(--elev-ease), border-color var(--fast) var(--elev-ease),
-    transform var(--fast) var(--elev-snap), box-shadow var(--fast) var(--elev-ease),
-    filter var(--fast) var(--elev-ease);
-}
-.btn:hover {
-  transform: translateY(-1px);
-}
-.btn:active {
-  transform: translateY(0) scale(0.99);
-}
-.btn.primary {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-  box-shadow: 0 12px 28px -14px rgba(var(--accent-rgb), 0.95),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.26);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
-}
-.btn.primary::after {
-  content: "";
-  position: absolute;
-  inset: -30% -10%;
-  z-index: -1;
-  background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, 0.42) 50%, transparent 62%);
-  transform: translateX(-140%);
-  transition: transform 520ms var(--elev-ease);
-  pointer-events: none;
-}
-.btn.primary:hover::after {
-  transform: translateX(140%);
-}
-.btn.primary:hover {
-  filter: brightness(1.07);
-  box-shadow: 0 16px 36px -12px rgba(var(--accent-rgb), 1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 38px -12px rgba(var(--accent-rgb), 0.85);
-}
-.btn.quiet:hover,
-.btn.ghost:hover {
-  background: rgba(var(--accent-rgb), 0.07);
-  color: var(--text);
-}
-.btn-icon.is-on {
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.32),
-    0 0 22px -10px rgba(var(--accent-rgb), 0.8);
-}
-
-/* --------------------------------------------------------------------------
-   4. Display type — gradient hero, mono labels, tighter tracking
-   -------------------------------------------------------------------------- */
+   Display type — gradient hero, mono labels
+   ------------------------------------------------------------------------- */
 .view-title {
   background: linear-gradient(180deg, #fff, #9aa2b4);
   -webkit-background-clip: text;
@@ -192,7 +75,6 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 10px 24px -12px rgba(var(--accent-rgb), 0.8);
 }
-
 .hero-title {
   background: linear-gradient(110deg, #fff 0%, var(--accent) 55%, var(--accent-2) 100%);
   -webkit-background-clip: text;
@@ -208,18 +90,18 @@
 }
 
 /* --------------------------------------------------------------------------
-   5. Deck hero — clipped ops frame + HUD brackets + scanline
-   -------------------------------------------------------------------------- */
+   Deck hero — clipped ops frame + HUD brackets + scanline
+   ------------------------------------------------------------------------- */
 .deck-hero {
   position: relative;
   clip-path: var(--cut);
-  padding: 26px 28px;
+  border-radius: 0;
   border: 1px solid rgba(var(--accent-rgb), 0.24);
   background:
     radial-gradient(120% 130% at 0% 0%, rgba(var(--accent-rgb), 0.2), transparent 56%),
     radial-gradient(90% 100% at 100% 10%, rgba(79, 210, 255, 0.1), transparent 60%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 42%),
-    rgba(11, 14, 22, 0.84);
+    rgba(11, 14, 22, 0.88);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
     0 30px 64px -38px rgba(0, 0, 0, 1), 0 0 60px -38px rgba(var(--accent-rgb), 0.5);
 }
@@ -233,6 +115,7 @@
   mask-image: radial-gradient(80% 100% at 100% 0%, #000, transparent 76%);
   -webkit-mask-image: radial-gradient(80% 100% at 100% 0%, #000, transparent 76%);
   pointer-events: none;
+  z-index: 0;
 }
 .deck-hero::after {
   content: "";
@@ -246,6 +129,7 @@
   filter: blur(26px);
   opacity: 0.65;
   pointer-events: none;
+  z-index: 0;
 }
 .deck-hero > * {
   position: relative;
@@ -253,39 +137,15 @@
 }
 
 /* --------------------------------------------------------------------------
-   6. Stats & bento tiles — angular, accent tint, hover lift
-   -------------------------------------------------------------------------- */
-.stat {
-  border-radius: var(--r-md);
-  padding: 16px var(--pad);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.008)),
-    linear-gradient(180deg, rgba(var(--accent-rgb), 0.06), transparent 50%),
-    rgba(11, 14, 21, 0.66);
-  transition: border-color 200ms var(--elev-ease), transform 200ms var(--elev-snap),
-    box-shadow 200ms var(--elev-ease);
-}
-.stat:hover {
-  transform: translateY(-2px);
-  border-color: rgba(var(--accent-rgb), 0.32);
-  box-shadow: 0 0 40px -24px rgba(var(--accent-rgb), 0.8);
-}
-.stat-value {
-  background: linear-gradient(180deg, #fff, #b6bdca);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
+   Quick tiles
+   ------------------------------------------------------------------------- */
 .quick-tile {
   border-radius: var(--r-md);
-  padding: 15px;
-  min-height: 108px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 55%),
     rgba(255, 255, 255, 0.016);
-  transition: border-color 200ms var(--elev-ease), transform 200ms var(--elev-snap),
-    box-shadow 200ms var(--elev-ease), background 200ms var(--elev-ease);
+  transition: border-color 200ms var(--ease), transform 200ms var(--ease-out),
+    box-shadow 200ms var(--ease), background 200ms var(--ease);
 }
 .quick-tile:hover {
   transform: translateY(-3px);
@@ -300,8 +160,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   7. Rings & progress — glow + gradient
-   -------------------------------------------------------------------------- */
+   Rings & progress — glow
+   ------------------------------------------------------------------------- */
 .ring {
   box-shadow: 0 0 36px -10px rgba(var(--accent-rgb), 0.85),
     inset 0 0 0 1px rgba(var(--accent-rgb), 0.16);
@@ -312,52 +172,15 @@
 .dim-fill {
   box-shadow: 0 0 14px -2px rgba(var(--accent-rgb), 0.7);
 }
-.progress-bar {
-  box-shadow: 0 0 16px -2px rgba(var(--accent-rgb), 0.8);
-}
 
 /* --------------------------------------------------------------------------
-   8. Inputs, chips, tags — refined focus + angular
-   -------------------------------------------------------------------------- */
-.input:focus,
-.textarea:focus,
-.select:focus {
-  border-color: rgba(var(--accent-rgb), 0.6);
-  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16),
-    0 0 28px -16px rgba(var(--accent-rgb), 0.8);
-}
-.chip:hover {
-  border-color: rgba(var(--accent-rgb), 0.45);
-  box-shadow: 0 8px 20px -12px rgba(var(--accent-rgb), 0.7);
-}
-.chip.is-on {
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.42),
-    0 8px 22px -12px rgba(var(--accent-rgb), 0.8);
-}
-.tag.accent {
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.22);
-}
-
-/* --------------------------------------------------------------------------
-   9. Switch & segmented — angular active glow
-   -------------------------------------------------------------------------- */
-.switch input:checked + .switch-track {
-  box-shadow: 0 0 22px -6px rgba(var(--accent-rgb), 0.9),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-.seg button.is-on {
-  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.3),
-    0 6px 16px -10px rgba(var(--accent-rgb), 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-/* --------------------------------------------------------------------------
-   10. Messages (coach) — tactical bubbles
-   -------------------------------------------------------------------------- */
+   Messages (coach) — tactical bubbles
+   ------------------------------------------------------------------------- */
 .msg-body {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02)),
-    rgba(10, 13, 20, 0.62);
-  transition: border-color 180ms var(--elev-ease), box-shadow 180ms var(--elev-ease);
+    rgba(10, 13, 20, 0.7);
+  transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
 }
 .msg--assistant:hover .msg-body {
   border-color: rgba(var(--accent-rgb), 0.22);
@@ -377,8 +200,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   11. Composer — focus glow
-   -------------------------------------------------------------------------- */
+   Composer — focus glow
+   ------------------------------------------------------------------------- */
 .composer-box:focus-within {
   border-color: rgba(var(--accent-rgb), 0.6);
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.14),
@@ -386,26 +209,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   12. Modal & palette — clipped glass + glow
-   -------------------------------------------------------------------------- */
-.modal {
-  clip-path: var(--cut);
-  border-radius: 0;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.08) inset,
-    0 1px 0 rgba(0, 0, 0, 0.5) inset,
-    0 60px 130px -40px rgba(0, 0, 0, 1),
-    0 0 60px -40px rgba(var(--accent-rgb), 0.5);
-}
-.modal-backdrop {
-  background: rgba(3, 4, 9, 0.8);
-  backdrop-filter: blur(10px) saturate(120%);
-  -webkit-backdrop-filter: blur(10px) saturate(120%);
-}
-
-/* --------------------------------------------------------------------------
-   13. Report hero, frame cards, drill cards
-   -------------------------------------------------------------------------- */
+   Report hero, frame cards, drill cards
+   ------------------------------------------------------------------------- */
 .report-hero {
   clip-path: var(--cut);
   border-radius: 0;
@@ -418,10 +223,9 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-
 .frame-card {
-  transition: border-color 180ms var(--elev-ease), transform 180ms var(--elev-snap),
-    box-shadow 180ms var(--elev-ease);
+  transition: border-color 180ms var(--ease), transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease);
 }
 .frame-card:hover {
   transform: translateY(-2px);
@@ -431,10 +235,9 @@
   box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.42),
     0 0 36px -16px rgba(var(--accent-rgb), 0.9);
 }
-
 .drill-card {
-  transition: border-color 180ms var(--elev-ease), transform 180ms var(--elev-snap),
-    box-shadow 180ms var(--elev-ease), background 180ms var(--elev-ease);
+  transition: border-color 180ms var(--ease), transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease), background 180ms var(--ease);
 }
 .drill-card:hover {
   transform: translateY(-2px);
@@ -443,8 +246,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   14. Studio canvas & player — clipped HUD frame
-   -------------------------------------------------------------------------- */
+   Studio canvas & player — clipped HUD frame
+   ------------------------------------------------------------------------- */
 .studio-canvas {
   border-radius: var(--r-md);
   box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.24),
@@ -458,8 +261,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   15. Timer — clipped ring glow
-   -------------------------------------------------------------------------- */
+   Timer — clipped ring glow
+   ------------------------------------------------------------------------- */
 .timer-card {
   clip-path: var(--cut);
   border-radius: 0;
@@ -471,8 +274,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   16. Boot splash — angular pulse
-   -------------------------------------------------------------------------- */
+   Boot splash — angular pulse
+   ------------------------------------------------------------------------- */
 .boot-mark {
   clip-path: var(--cut-sm);
   box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.45),
@@ -493,17 +296,10 @@
 }
 
 /* --------------------------------------------------------------------------
-   17. Empty states — glow art
-   -------------------------------------------------------------------------- */
-.empty-art {
-  box-shadow: 0 0 30px -10px rgba(var(--accent-rgb), 0.7);
-}
-
-/* --------------------------------------------------------------------------
-   18. View entrance — springy
-   -------------------------------------------------------------------------- */
+   View entrance — springy
+   ------------------------------------------------------------------------- */
 .view {
-  animation: elev-view-in 420ms var(--elev-ease) both;
+  animation: elev-view-in 420ms var(--ease-out) both;
 }
 @keyframes elev-view-in {
   from {
@@ -517,8 +313,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   19. HUD utility — mono labels get a technical edge
-   -------------------------------------------------------------------------- */
+   HUD utility — mono labels get a technical edge
+   ------------------------------------------------------------------------- */
 .eyebrow,
 .label,
 .stat-label,
@@ -528,8 +324,8 @@
 }
 
 /* --------------------------------------------------------------------------
-   20. Reduced motion
-   -------------------------------------------------------------------------- */
+   Reduced motion
+   ------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
