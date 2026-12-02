@@ -1,95 +1,95 @@
 /* ============================================================================
    Frame Advantage — design tokens
-   BLUEPRINT SPEC SHEET.
-   A technical-drawing aesthetic: off-white graph-paper background, ink line
-   work, monospace spec readouts, drafting corner marks, and a single
-   technical-blue ink accent. Flat paper surfaces — no glass, no glow, no
-   aurora. Everything reads as an engineered spec sheet.
+   MINIMALIST CLEAN GLASS.
+   A refined glassmorphism aesthetic: soft airy background, frosted translucent
+   panels, subtle borders and soft shadows, clean typography, a single restrained
+   accent. Minimal decoration — no heavy aurora, no grid texture, no corner
+   brackets. The presentation surfaces are the glassy centerpiece.
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Paper — warm off-white, faintly gray */
-  --bg: #eef0f3;
-  --bg-2: #e6e9ee;
-  --panel: #f7f8fa;
-  --panel-solid: #f7f8fa;
-  --panel-hi: #ffffff;
-  --panel-inset: rgba(20, 30, 50, 0.04);
-  --line: rgba(22, 34, 56, 0.16);
-  --line-2: rgba(22, 34, 56, 0.30);
-  --line-3: rgba(22, 34, 56, 0.52);
-  --line-accent: rgba(var(--accent-rgb), 0.40);
+  /* Base — soft airy background */
+  --bg: #e9ecf2;
+  --bg-2: #e2e6ee;
+  --panel: rgba(255, 255, 255, 0.55);
+  --panel-solid: #ffffff;
+  --panel-hi: rgba(255, 255, 255, 0.72);
+  --panel-inset: rgba(255, 255, 255, 0.4);
+  --line: rgba(24, 32, 52, 0.10);
+  --line-2: rgba(24, 32, 52, 0.16);
+  --line-3: rgba(24, 32, 52, 0.26);
+  --line-accent: rgba(var(--accent-rgb), 0.30);
 
-  /* Ink — near-black technical ink, not pure black */
-  --text: #141b2b;
-  --text-2: #3a4459;
-  --text-3: #6b7588;
-  --text-4: #9aa3b4;
+  /* Ink — soft dark, not pure black */
+  --text: #1a2030;
+  --text-2: #4b5468;
+  --text-3: #7b8598;
+  --text-4: #a4adbc;
 
-  /* Technical-blue ink accent (single disciplined signal) */
-  --accent: #1d56d8;
-  --accent-rgb: 29, 86, 216;
-  --accent-2: #0e8f9e;
-  --accent-2-rgb: 14, 143, 158;
+  /* Signal accent — clean refined crimson (Rivals) */
+  --accent: #e8354f;
+  --accent-rgb: 232, 53, 79;
+  --accent-2: #ff8a5c;
+  --accent-2-rgb: 255, 138, 92;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(var(--accent-rgb), 0.10);
+  --accent-soft: rgba(var(--accent-rgb), 0.12);
 
   /* Steel counterpoint — used sparingly for data/info */
-  --steel: #5b6478;
-  --steel-rgb: 91, 100, 120;
+  --steel: #5b8def;
+  --steel-rgb: 91, 141, 239;
 
-  /* Status — drafting-pen colors */
-  --good: #1a8a4f;
-  --good-rgb: 26, 138, 79;
-  --warn: #c47a0a;
-  --warn-rgb: 196, 122, 10;
-  --bad: #c2324a;
-  --bad-rgb: 194, 50, 74;
+  /* Status */
+  --good: #22a06b;
+  --good-rgb: 34, 160, 107;
+  --warn: #d9820a;
+  --warn-rgb: 217, 130, 10;
+  --bad: #e0484d;
+  --bad-rgb: 224, 72, 77;
 
-  /* Geometry — crisp, technical. Small radii; most surfaces are sharp. */
-  --r-xs: 3px;
-  --r-sm: 5px;
-  --r-md: 7px;
-  --r-lg: 10px;
-  --r-xl: 14px;
+  /* Geometry — clean, softly rounded */
+  --r-xs: 7px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
   --rail: 72px;
   --topbar: 62px;
 
-  /* Signature: drafting corner marks.
-     Small right-angle ticks at the corners of hero / canvas / modal
-     surfaces — reads as an engineering drawing frame, not a card. */
-  --cut: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  --cut-sm: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  /* Glass — the signature */
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-bg-strong: rgba(255, 255, 255, 0.72);
+  --glass-bg-soft: rgba(255, 255, 255, 0.4);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-border-soft: rgba(255, 255, 255, 0.45);
+  --glass-blur: 22px;
+  --glass-shadow: 0 8px 32px -12px rgba(24, 32, 52, 0.18), 0 2px 8px -4px rgba(24, 32, 52, 0.10);
+  --glass-shadow-lg: 0 28px 64px -22px rgba(24, 32, 52, 0.28), 0 10px 28px -12px rgba(24, 32, 52, 0.14);
 
-  /* Drafting corner-tick offset (used by pseudo-elements) */
-  --tick: 10px;
-
-  /* Type — monospace-forward for spec readouts */
+  /* Type */
   --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* Motion — precise, weighted */
+  /* Motion — smooth, weighted */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --fast: 120ms;
+  --fast: 140ms;
 
   /* Density */
   --gap: 18px;
   --pad: 18px;
 
-  /* Focus — ink ring, not glow */
-  --focus: 0 0 0 3px rgba(var(--accent-rgb), 0.30);
+  /* Focus */
+  --focus: 0 0 0 3px rgba(var(--accent-rgb), 0.28);
 }
 
-/* Per-game accent — keep the disciplined blue as the base, shift the
-   secondary marker per game (spec-sheet style, not a color wash). */
+/* Per-game accent */
 [data-game="minecraft"] {
-  --accent: #1a7d43;
-  --accent-rgb: 26, 125, 67;
-  --accent-2: #0e8f9e;
-  --accent-2-rgb: 14, 143, 158;
+  --accent: #2a9d5f;
+  --accent-rgb: 42, 157, 95;
+  --accent-2: #2bb6c9;
+  --accent-2-rgb: 43, 182, 201;
 }
 
 /* Motion off */
